@@ -1,0 +1,24 @@
+Minimum-square recurrence and direct test agree through 60000.
+Forced mismatches checked for 2 <= N <= 122.
+q  N  equal_suffix_length  next_input_label  next_target_label
+0 2 0 3 4
+1 12 3 3 4
+2 360360 15 3 4
+Checking first contacts for m = 3,...,42.
+m=25, first contact=7392, a=1, runs=3848
+depth starts multiples missing extra
+1 1615 1847 1226 994
+2 373 461 416 328
+3 100 115 113 98
+4 36 28 28 36
+5 13 7 7 13
+6 5 1 1 5
+7 1 0 0 1
+8 0 0 0 0
+m=25, first contact=7392, a=7225, runs=68
+depth starts multiples missing extra
+1 47 41 19 25
+2 13 10 9 12
+3 4 3 3 4
+4 0 0 0 0
+Strict threshold equivalences verified: 3960

@@ -1,0 +1,35 @@
+A177356 | Verification of the finite estimates
+
+Lean 4.33.1 with OMAStatements.S_oeis_a177356
+The audit used the exact contents of RumorOffsets.lean followed by six
+#print axioms commands. The command lean -DautoImplicit=false Audit.lean
+completed with exit code 0. The asymptotic deductions and the extension
+to rational lines in A177356.md are separate arguments on paper.
+
+SHA256 of RumorOffsets.lean
+efc5d8aa682672f94a902a906a16389cc70d27ccebf0e13431010ac59d7ae49b
+
+'RumorOffsets.price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RumorOffsets.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RumorOffsets.sequence_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RumorOffsets.count_offsets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RumorOffsets.early_zeros' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RumorOffsets.visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Python checks with verify.py
+The first line describes the grid test. The next line uses a separate example.
+373464 individual updates, 92 selected pairs, 0 repeated gap pairs
+Repeated pair verified at offsets [84756652, 84760370, 84764250, 84767968]
+N, p, count of offsets hitting by p in [N,2N] for b=2 and x=1
+32 15 3
+64 18 6
+128 21 3
+256 24 7
+512 27 3
+1024 30 6
+2048 33 5
+4096 36 11
+8192 39 11
+16384 42 8
+32768 45 11
+65536 48 9

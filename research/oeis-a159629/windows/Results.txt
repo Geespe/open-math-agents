@@ -1,0 +1,31 @@
+Verified labels through 100000 and all 63 OEIS terms.
+First equal index for seeds m=3,...,24
+3 -> 16
+4 -> 16
+5 -> 36
+6 -> 36
+7 -> 49
+8 -> 361
+9 -> 361
+10 -> 361
+11 -> 361
+12 -> 361
+13 -> 361
+14 -> 441
+15 -> 441
+16 -> 441
+17 -> 441
+18 -> 441
+19 -> 784
+20 -> 784
+21 -> 784
+22 -> 784
+23 -> 784
+24 -> 784
+Checked first contact at 7392 for seeds 25-42, and separation from 4n for seed 43 through 145161.
+Full one-block fits at 1 2 3 4 5 9 11 14 16 18 21 23 27 30 37 38 41 85 96
+Last root 12000 full fits from 1: 19
+From 4, roots with either cheap half: 138, last 380, both cheap 74
+Roots from 4 not excluded by the 8-part grid: 660, last 2647
+Exact half-windows, all phases pass (k>=4): 72, last 119. Survivors k>=97: 105 115 119
+Grid half-windows, all phases pass (k>=4): 188, last 503. Survivors k>=97: 97 98 99 100 101 102 103 105 106 107 108 109 112 114 115 116 118 119 121 122 123 125 126 129 130 131 132 133 134 136 139 140 142 143 146 147 150 151 152 153 154 155 159 162 163 166 168 171 172 177 178 179 181 182 184 186 188 190 191 194 195 199 202 206 207 209 212 218 219 223 225 229 232 233 235 237 239 240 244 246 247 248 252 253 260 266 269 283 298 302 304 311 324 332 341 351 354 364 371 380 407 428 474 490 503

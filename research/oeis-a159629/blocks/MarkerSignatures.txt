@@ -1,0 +1,10 @@
+J=8, Q_in=256, Q_out=256, words=107 x 172
+1 requests, max offset 1, guaranteed bits 0
+5 requests, max offset 81, guaranteed bits 3
+8 requests, max offset 196, guaranteed bits 5
+J=31, Q_in=1024, Q_out=4096, words=662 x 2732
+1 requests, max offset 1, guaranteed bits 0
+5 requests, max offset 81, guaranteed bits 3
+8 requests, max offset 196, guaranteed bits 5
+27 requests, max offset 1849, guaranteed bits 7
+31 requests, max offset 2500, guaranteed bits 7

@@ -1,0 +1,120 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor,booktabs}
+\definecolor{ink}{HTML}{144E65}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Rightmost matches and OEIS A159629}}
+\newcommand{\heading}[1]{\subsection*{\color{ink}#1}}
+\setlength{\parskip}{4pt}
+\raggedbottom
+\begin{document}
+\noindent{\small\bfseries\color{ink} OEIS A159629 \hfill LEAN-CHECKED REDUCTION}
+\par\medskip
+\noindent{\LARGE\bfseries What would keep the sequences apart?}
+\par\medskip
+
+Write $c(n)$ for the minimum number of squares summing to $n$.
+Start $S_m$ at $S_m(1)=m^2$ and take $S_m(n+1)$ to be the
+first integer after $S_m(n)$ with label $c(n+1)$. Write $a=S_2$.
+The \href{https://oeis.org/A159629}{conjecture} says that each $S_m$
+with $m>2$ eventually agrees with $a$. A single meeting suffices,
+since both sequences then use the same recursion.
+
+\textbf{The conjecture remains open.} The equivalence below removes
+the forward recursion from both subproblems. The accompanying notes
+prove growth estimates and give a conditional argument against
+eventual agreement. Those analytic arguments are outside Lean.
+
+\heading{Two ways a counterexample could arise}
+Call a list of positive integers $G(n)$ a list of \emph{rightmost matches}
+if it satisfies
+\[
+ G(n)=\max\{x<G(n+1):c(x)=c(n+1)\}.
+\]
+This is a local test on two adjacent entries. In particular, $G(n)$
+matches the input at $n+1$, one step \emph{ahead} of the walks it separates.
+
+\textbf{Equivalence.} The conjecture is false if and only if at least
+one of the following lists exists.
+\begin{itemize}
+\item A list of rightmost matches on a tail $n\ge T$ with
+      $4n<G(n)\le 16n$ throughout that tail.
+\item A list of rightmost matches on $n\ge1$ with $G(1)>4$
+      and $G(T)\le4T$ for some $T$.
+\end{itemize}
+Once such a list falls at or below $4n$, it stays there.
+In the Lean file \texttt{reductions/oeis-a159629.R2.lean}, the two hypotheses
+\texttt{H1} and \texttt{H2} exclude the respective lists.
+The theorems \texttt{main} and \texttt{necessary} prove both directions.
+The file uses zero-based indexing, with \texttt{g k} equal to $G(k+1)$.
+
+\heading{Why either list would disprove the conjecture}
+The identity $c(4n)=c(n)$ follows by doubling the roots and using
+parity on representations by at most three squares. Lagrange's theorem
+covers the four-square case. Hence $a(n)\le4n$ by greediness.
+In either case we can start at some $t$ with $a(t)<G(t)\le S_m(t)$,
+choosing $m$ large enough.
+
+If $a(n)<G(n)$, then $a(n+1)\le G(n)<G(n+1)$. If $S_m(n)\ge G(n)$,
+the next match must lie at or beyond $G(n+1)$, by rightmostness.
+The walks stay apart. Likewise, if $G(n)\le4^j n$, the point
+$4^j(n+1)$ has label $c(n+1)$ and is greater than $G(n)$, so
+$G(n+1)\le4^j(n+1)$.
+
+\newpage
+\noindent{\small\bfseries\color{ink} OEIS A159629 \hfill RIGHTMOST MATCHES}
+\heading{Why every counterexample gives a list}
+Suppose $S_m$ never meets $a$. The greedy walks are monotone in
+their seed, so $S_m(n)>a(n)$ everywhere. Consider all strictly
+increasing lists $f$ which match the labels from index $2$ onward
+and equal $a$ eventually. The family contains $a$. Every such
+$f$ stays strictly below $S_m$ at every index, since otherwise
+greediness would keep $S_m\le f$ from that index on.
+
+Set $G(n)=\max_f f(n+1)$. The preceding bound ensures each maximum
+is attained. A list attaining $G(n)$ proves $G(n)<G(n+1)$ and
+$c(G(n))=c(n+1)$. If another match $x$ lay strictly between
+$G(n)$ and $G(n+1)$, choose a list attaining $G(n+1)$ and
+replace its $(n+1)$-st term by $x$. This would contradict
+maximality at $n$.
+
+We have $G(1)\ge a(2)>4$. Suppose $G(n)>16n$ for every $n$.
+Choose $f$ attaining $G(1)$ and $T\ge2$ late enough that
+$f(T)=a(T)$. Multiply its prefix through $T$ by four, then
+append the tail from index $T+1$ of a list attaining $G(T)$.
+The join is strictly increasing because
+\[
+ 4f(T)=4a(T)\le16T<G(T).
+\]
+This list belongs to the same family but has second term $4G(1)$,
+an impossibility. Hence $G$ enters the region $G(n)\le16n$ and
+stays there. Whether it ever reaches $G(n)\le4n$ decides which
+case applies.
+
+\heading{A finite calculation revealing the candidate thresholds}
+Given an endpoint bound $U$ at index $N$, scan the input labels
+backward from $N$ to $2$, each time taking the last available
+match below the previous one, starting below $U+1$. Denote the match
+for index $2$ by $g$. This backward list dominates every feasible
+list term by term. Exactly the seed roots with $m^2<g$ can end
+at or below $U$, since the forward greedy walk is minimal.
+\[
+\begin{array}{r|rr|rr}
+ &\multicolumn{2}{c|}{U=a(N)} &\multicolumn{2}{c}{U=4N}\\
+ N & g & \max m & g & \max m\\\hline
+ 49 & 61 & 7 & 61 & 7\\
+ 784 &617&24&617&24\\
+ 9\,409&617&24&1\,845&42\\
+ 4\,000\,000&617&24&1\,845&42
+\end{array}
+\]
+For each choice of bound the backward maxima are nondecreasing
+in $N$, since a feasible list can be extended along the relevant
+bound. This explains the constant values throughout the intervening
+ranges when the endpoints agree. The script \texttt{A159629-rightmost.py}
+checks each seed threshold independently in the forward direction.
+The table is computational. Proving that either column of maxima
+stays bounded as $N\to\infty$ would disprove the conjecture.
+
+\end{document}

@@ -1,0 +1,4 @@
+Through 1,000,000: 697 starts, maximum 47,623, list matches
+n = 645,706: only tuple with gap <= 6 and p <= 47,623 is (47623, 47629, 1243783, 1243789)
+n = 5,288,905,169: only tuple with gap <= 6 and p <= 328,061 is (328061, 328067, 10577482271, 10577482277)
+Large case: all 129 divisor offsets match

@@ -1,0 +1,574 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor}
+\definecolor{ink}{HTML}{144E65}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Eventual offsets at the squares in OEIS A159629}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\heading}[1]{\section*{\color{ink}#1}}
+\newcommand{\fit}{\preceq}
+\newcommand{\sg}{\mathcal S}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\setlength{\parskip}{3pt}
+\raggedbottom
+\begin{document}
+\noindent{\small\bfseries\color{ink} OEIS A159629 \hfill CONDITIONAL RESULT}
+\par\medskip
+\noindent{\LARGE\bfseries Eventual offsets at the squares}
+\par\medskip
+
+Let $c(n)$ denote the fewest squares summing to $n$. The walk $S_m$
+starts at $S_m(1)=m^2$ and chooses $S_m(n+1)$ as the first integer
+above $S_m(n)$ with label $c(n+1)$. The
+\href{https://oeis.org/A159629}{conjecture} says that every $m>2$
+eventually agrees with $m=2$.
+
+At square inputs let $R_m(k)=\sqrt{S_m(k^2)}$. This note gives
+precise sufficient conditions for each $R_m(k)$, $m\ge2$, to
+eventually equal $2k+d_m$ with an integer $d_m$. Under these
+conditions the offsets grow without bound as $m$ increases, and
+there are infinitely many distinct eventual sequences.
+
+\textbf{Status.} The implication for the original labels is checked
+in Lean. The hypotheses on these labels remain unproved. We prove
+them almost surely for the random labels in the companion note
+\emph{A local pattern criterion for separating the square-seeded
+sequences}. This probability theorem is outside Lean. It explains
+why integer offsets can persist in the model and does not give a
+disproof for sums of squares.
+
+\heading{1. Three tests between squares}
+Write $I_k=[k^2+1,k^2+2k]$ and let $W_k$ be the list of labels
+there. Write $U\fit V$ for inclusion as a subsequence, preserving
+order but allowing omissions. Juxtaposition joins two lists.
+All indices and seed roots below are positive.
+\begin{description}
+\item[Lower test] For all sufficiently large $k$ and all
+$k<r\le2k$, one has $W_k\not\fit W_r$.
+\item[Upper test] For each fixed integer $D\ge0$, for all
+sufficiently large $k$ and all $2k\le r\le4k+D$, one has
+$W_k\fit W_rW_{r+1}$.
+\item[Far test] For arbitrarily large fixed integers $d$,
+$W_k\not\fit W_{2k+d}$ for all sufficiently large $k$.
+\end{description}
+
+\begin{theorem}\label{class}
+The lower and upper tests imply that each $m\ge2$ has an eventual
+integer offset $d_m=R_m(k)-2k$. These offsets are nondecreasing
+in $m$ and two seeds agree eventually exactly when their offsets
+are equal. The far test implies that the offsets are unbounded
+if they exist. Even without the lower test, the upper and far
+tests imply that each seed meets only finitely many other seeds.
+The far test alone refutes the conjecture.
+\end{theorem}
+
+\newpage
+\heading{2. Why a bounded range of roots suffices}
+The square locations are exactly those labelled $1$.
+Also $c(4n)=c(n)$, since multiplying the summands by four
+preserves a representation and any representation of $4n$
+by at most three squares uses only even roots. Lagrange's
+four-square theorem covers the remaining case.
+These two properties suffice for Theorem~\ref{class}.
+
+\begin{proof}[Proof of Theorem~\ref{class}]
+Write $P_k(r)$ for the output root at input $(k+1)^2$ when
+the walk starts at $r^2$ at input $k^2$. Then
+$R_m(k+1)=P_k(R_m(k))$. Greedy matching gives the smallest
+possible endpoint. Thus $P_k$ is nondecreasing and
+$P_k(r)\le b$ exactly when $W_k$ fits in
+$W_r\cdots W_{b-1}$, for $b>r$. Multiplying an entire
+match by $4^j$ shows
+\[
+ P_k(2^j r)\le 2^j P_k(r).
+\]
+Every root increment is at least one, so $R_m(k)\ge m+k-1$.
+Scaling the identity match by $4^m$ gives $R_m(k)\le2^m k$.
+
+\emph{Halving the upper bound.} Suppose $R_m(k)\le2^{j+1}(2k+D)$
+eventually. Start at a sufficiently large $T$ for this bound
+and for the upper test with parameter $2D$. Put $E=2T+2D$.
+At $T$ the old bound equals $2^j(2T+E)$. For $k\ge T$,
+$2k\le2k+E\le4k+2D$. Hence
+\[
+ P_k(2^j(2k+E))\le2^j P_k(2k+E)\le 2^j(2(k+1)+E).
+\]
+Induction propagates the smaller bound $2^j(2k+E)$.
+After finitely many halvings we have $R_m(k)\le2k+D_m$
+eventually, for a constant $D_m$.
+
+\emph{Stabilization.} The two tests give $P_k(2k)=2k+2$
+eventually. By monotonicity a walk cannot cross this line.
+Below it, $R_m(k)>k$ and the lower test gives increments at
+least two. Above it, the new bound and the upper test give
+increments at most two. Thus the integral distance to the
+line never increases, and eventually the signed offset is constant.
+Greediness orders the walks by seed. Equal offsets give a common
+square output, after which the walks are identical. Agreement
+forces equal offsets by evaluating at late squares.
+
+\emph{Distinct sequences.} Fix an offset $d$ from the far
+test and start at $T$ beyond its threshold. If $m\ge T+d+1$,
+then $R_m(T)\ge2T+d$, and monotonicity and the test propagate
+this bound at all subsequent squares. Taking $d>D_j$ separates
+all such $m$ from seed $j$ permanently. This also implies
+unbounded offsets when they exist. To separate from the base,
+one positive $d$ suffices since $S_2(n)\le4n$ by greediness.
+\end{proof}
+
+The Lean file \texttt{A159629Stabilization.lean} uses the equivalent
+interval test \texttt{Reach}, which includes the next square.
+Its main conclusions are \texttt{class\_offsets},
+\texttt{finite\_classes} and \texttt{conditional\_refutation}.
+
+\newpage
+\heading{3. A model with exact arithmetic symmetries}
+Choose any finite sets $F_+,F_-$ of primes respectively $1,3$
+modulo $4$, and fix $C>0$. Factor each positive integer uniquely
+as $n=h v u^2$, where $hv$ is squarefree,
+$h\mid H_0=2\prod_{p\in F_+}p$ and $\gcd(v,H_0)=1$.
+Call $v$ the kernel of $n$. Eligibility means
+$v\equiv1\bmod4$ and $\gcd(v,\prod_{p\in F_-}p)=1$.
+Set
+\[
+ \theta=\tfrac12\prod_{p\in F_-}p/(p+1).
+\]
+Independently for each eligible $v>1$, mark all integers of
+kernel $v$ with probability
+\[
+\min\big(1,C/(\theta\sqrt{\log(3+v)})\big).
+\]
+Mark every integer
+of kernel $1$ and no ineligible integer.
+
+Assign label $1$ to squares, $2$ to other marked integers,
+$4$ to $4^a(8b+7)$ and $3$ to the rest. These rules have
+no conflict, since an eligible integer has odd part $1\bmod4$.
+Any square multiplier preserves every label. The marks also
+respect doubling and the selected prime constraints.
+
+\begin{theorem}\label{random}
+Almost surely all three tests hold. More precisely, for all
+sufficiently large $k$, putting $\delta=(\log\log k)^{-2}$,
+\begin{align*}
+ k<r\le(2+\delta/4)k &\quad\Longrightarrow\quad W_k\not\fit W_r,\\
+ 2k\le r\le 5k &\quad\Longrightarrow\quad W_k\fit W_r W_{r+1}.
+\end{align*}
+Consequently, almost surely, there are infinitely many eventual
+sequences and each seed $m\ge2$ has an eventual integral offset.
+\end{theorem}
+
+The main issue is dependence. The two lists often share random
+variables, because the marks of $x$ and $4x$, for example, must
+agree. We first isolate the possible shared variables.
+Use the parameters
+\[
+ H=\log\log k,\qquad \lambda=\sqrt{2\log k}/C,\qquad
+ R=\lceil\lambda(\log k)^3\rceil.
+\]
+All estimates are uniform over the indicated ranges as $k$ grows.
+Implicit constants can depend on the fixed model.
+
+\begin{lemma}\label{eligible}
+In any interval of $l$ integers the eligible count is
+$\theta l+O((\log(2+l))^s)$ for $s=1+|F_-|$.
+If $b$ has odd part $1\bmod4$ and even valuation at each
+prime of $F_-$, the eligible multiples of $b$ number
+$\theta l/b+O((\log(2+l))^s)$.
+\end{lemma}
+\begin{proof}
+Fix the valuation at $2$ and each selected inert prime, truncating
+before the first power exceeding $l$. Larger valuations cost
+$O(1)$ points per prime. For each tuple the Chinese remainder
+theorem counts the allowed classes with error $O(1)$.
+Summing local densities gives $1/2$ for the odd-part condition
+and $p/(p+1)$ for each even valuation, with total truncation error
+$O(1)$ in the count. Division by $b$ preserves eligibility
+among its multiples.
+\end{proof}
+
+\newpage
+\heading{4. The only possible dependence between two intervals}
+Fix $k<r\le5k$ and take the two sides to be $I_k$ and
+$J=[r^2+1,r^2+11k]$. They are disjoint. Call an integer exceptional
+if the $u$ in its factorization exceeds $(\log k)^8$.
+
+\begin{lemma}\label{depend}
+There are $O(k/(\log k)^8+k^{2/3})$ exceptional integers on
+the two sides. Nonexceptional integers on each side have distinct
+kernels. Across the two sides, equal kernels are possible
+only on a single line $y=q x$, with $x$ on the input side.
+If this line exists then $q=A/B>1$ in lowest terms,
+$q=(r/k)^2+O(1/k)$, and both $A$ and $B$ satisfy the
+divisor condition of Lemma~\ref{eligible}. Each eligible
+nonexceptional position has marking probability
+$(1+O(H/\log k))/(\theta\lambda)$.
+\end{lemma}
+\begin{proof}
+Sum $O(k/u^2+1)$ over $(\log k)^8<u\le k^{2/3}$.
+For larger $u$ fix $n/u^2\ll k^{2/3}$. Consecutive integers of
+the form $(n/u^2)t^2$ near either interval are spaced
+$\gg k$ apart, so each quotient contributes $O(1)$.
+
+For equal kernels the ratio is a quotient of two numbers
+$hu^2\le H_0(\log k)^{16}$ after the exceptions are removed.
+Two distinct such rationals differ by at least
+$H_0^{-2}(\log k)^{-32}$. On either side ratios are
+$1+O(1/k)$, and across the sides they are $(r/k)^2+O(1/k)$.
+Thus on either side they must equal $1$, and across the sides
+there is at most one possible ratio. In the reduced numerator
+and denominator each prime outside $H_0$ has even exponent.
+Finally $\log v=2\log k+O(H)$, giving the probability estimate.
+\end{proof}
+
+\textbf{Local comparisons.} We use an input tile $[a,a+R)\subset I_k$
+and a target window $[b,b+3R)\subset J$. A pair is regular if
+both intervals avoid exceptional integers. These comparisons use
+only polynomially many choices of $r,a,b$ for each $k$.
+Every probability bound below of the form
+\[
+ O\big(\exp(-c\,\delta^2 R/\lambda)\big)
+\]
+is summable in $k$ even after multiplication by any fixed
+power of $k$. A union bound and the first Borel--Cantelli lemma
+therefore give simultaneous eventual conclusions. We require
+no independence between different comparisons.
+
+\textbf{Counts.} By Lemmas~\ref{eligible} and~\ref{depend} and the
+Chernoff bound for sums of independent indicators, each regular
+tile has $(1\pm\delta)R/\lambda$ marks and each regular window
+has at most $4R/\lambda$ marks, outside the above probability
+bound. Here $(1\pm\delta)z$ denotes the interval
+$[(1-\delta)z,(1+\delta)z]$. All marks in these intervals
+have label $2$, since large squares are exceptional.
+
+\newpage
+\heading{5. How many positions does one input tile need?}
+\begin{lemma}\label{local}
+Almost surely for every sufficiently large $k$, the following
+hold for all regular pairs.
+\begin{enumerate}
+\item If the input tile and target window do not share any
+kernels, matching the whole tile takes more than
+$(2+\delta)R$ consecutive positions starting at $b$.
+\item If the ratio $q$ of Lemma~\ref{depend} exists and
+$1<q<6/5$, the tile takes more than $3R/2$ positions.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We give the argument for a fixed regular pair. For the second
+claim ignore all input requests for marks at multiples of $B$,
+but retain the requirement that all input positions have increasing
+images. As $1<A/B<6/5$, we have $B\ge6$. The retained marks
+are independent of the whole target window in both cases.
+Write $s_1<\cdots<s_M$ for the retained input marks.
+In the first case $M\ge(1-\delta)R/\lambda$ and in the second
+$M\ge0.8R/\lambda$, outside the stated probability bound.
+The second estimate follows from Lemma~\ref{eligible} and
+the Chernoff bound after omitting multiples of $B$.
+
+Condition on the retained input pattern. Enlarge the target
+mark set by using independent successes at every eligible position
+from $b$ onwards with probability $p=(1+\delta^2)/(\theta\lambda)$.
+The original probabilities in the window are smaller, so uniforms
+at each eligible position give a coupling in which original
+marks there are also successes. Positions beyond the window
+are auxiliary and used only for this comparison.
+
+An increasing match has nondecreasing offsets $y-x>0$.
+An interval with constant offset $d$ has length at most
+\[
+ C(d)=8\cdot4^{v_4(d)}-1,\qquad v_4(d)=\max\{j:4^j\mid d\}.
+\]
+Indeed write $d=4^j v$. At least one of $7+v,7-v$ is
+nonzero modulo $4$. Accordingly take $x$ or its translate
+equal to $7\cdot4^j$ modulo $8\cdot4^j$. That side alone
+has label $4$.
+
+Construct lower bounds on the offsets at the retained marks.
+Start at $D_0=b-a$ and set $L_1=0$. In the first case,
+for $i\ge2$ let $L_i\ge0$ be least such that
+\[
+ \sum_{d=D_{i-1}}^{D_{i-1}+L_i}C(d)\ge s_i-s_{i-1}+1.
+\]
+In the second case take $L_i=0$ throughout. Search for the
+first success from $z_i=s_i+D_{i-1}+L_i$ inclusive.
+Write $E_i$ for the wait in integer positions and put
+$D_i=D_{i-1}+L_i+E_i$. By induction any match into the
+window has offset at $s_i$ at least $D_i$. For the first
+case, the sum of capacities from the actual preceding offset
+to the new one covers the intervening inputs including endpoints.
+Extending the sum leftwards to $D_{i-1}$ preserves this inequality.
+
+\newpage
+Thus the consumed length is at least $R+\sum_i(L_i+E_i)$.
+To test the proposed length bounds we may suppose every
+$E_i\le 2R$, since otherwise both bounds are exceeded.
+The searches use fresh trials as $z_i$ is strictly past the
+previous success. Their trial counts are independent geometric
+variables of parameter $p$, including the final success.
+Their sum is at least $(1-\delta)M/p$ except with probability
+$O(\exp(-c\delta^2 M))$, by the binomial upper tail.
+By Lemma~\ref{eligible}, each count is at most
+$\theta E_i+O(H^s)$, and $H^s=o(\delta\lambda)$.
+It follows that
+\[
+ \sum_i E_i\ge
+ \begin{cases}
+ (1-3\delta)R & \text{in the first case},\\
+ 0.7R & \text{in the second case}.
+ \end{cases}
+\]
+This proves the second claim.
+
+In the first case, the following argument from the companion
+pattern criterion gives $\sum_i L_i\gg R/H$.
+With probability $1-O(\exp(-cR/\lambda))$ the input pattern
+has $\gg R/\lambda$ gaps $s_i-s_{i-1}\ge\lambda$.
+Indeed partition it into disjoint triples of consecutive intervals
+of length $\lceil\lambda\rceil$. Each triple independently has
+a probability bounded below of marks in both end intervals
+and none in the middle. This follows from Lemmas~\ref{eligible}
+and~\ref{depend}. Each such triple gives a different gap.
+
+Let $Q=4^j$ be the largest power at most $\lambda/4$.
+At a long gap, if $D_{i-1}\bmod Q\in[Q/4,Q/2]$, then
+$L_i\gg\lambda/H$. Reaching a multiple of $Q$ takes at
+least $Q/2$ positions. If none is reached, expand the capacity
+on the summation interval as
+\[
+ C(d)=7+24\sum_{w=1}^{j-1}4^{w-1}\mathbf1_{\{4^w\mid d\}}.
+\]
+Counting at most $1+L_i/4^w$ multiples bounds the sum
+by $2Q-1+(6j+1)L_i$. Since $Q>\lambda/16$ and $j=O(H)$,
+both cases give the claim.
+
+Conditional on the search history through step $i-2$, the
+residue condition has probability bounded below by some $\rho>0$.
+In the first $2Q$ positions from $z_{i-1}$ there is an interval
+of length at least $Q/4$ in the desired residue range for
+the successful position minus $s_{i-1}$. This gives
+$\gg\theta Q$ eligible trials, each with probability at least
+$p(1-p)^{2Q}$ of being the first success. If $V$ counts
+such events at $t$ specified long gaps, successive conditioning gives
+$\E e^{-V}\le(1-\rho(1-e^{-1}))^t$.
+Hence $\Prob(V<\rho t/2)$ decays exponentially in $t$.
+The resulting lower bound $\sum_i L_i\gg R/H$ exceeds
+$4\delta R$. The probability estimates and the union bound
+of Section~4 finish the proof.
+\end{proof}
+
+\newpage
+\heading{6. Excluding a match in a single output interval}
+Suppose $k<r\le(2+\delta/4)k$ and an increasing match
+$f:I_k\to I_r$ exists. Write $\alpha=r/k$. Take
+$a_i=k^2+1+iR$ for $0\le i\le N=\lfloor(2k-1)/R\rfloor$
+and $b_i=f(a_i)$. Tile $i<N$ fits into $[b_i,b_{i+1})$.
+Each window of length $3R$ starting at $b_i$ lies inside $J$.
+The $b_i$ are at least $R$ apart, so each integer belongs to at
+most three windows. By Lemma~\ref{depend} the total input length
+of tiles in nonregular pairs is
+\[
+ O\big(R(k/(\log k)^8+k^{2/3})\big)=o(\delta k).
+\]
+
+If no ratio $q$ exists, Lemma~\ref{local} gives
+$b_N-b_0\ge(2+\delta)NR-o(\delta k)>2r$, a contradiction.
+If $1<q<6/5$, then $\alpha=\sqrt q+O(1/k)<1.2$.
+The second part of the lemma similarly gives
+$b_N-b_0\ge1.5NR-o(\delta k)>2r$.
+
+It remains to handle $q\ge6/5$. Whenever
+$|b_i-q a_i|>10R$, the two intervals cannot share a kernel,
+since $q<5$ here. Such a tile in a regular pair has advance
+$b_{i+1}-b_i>(2+\delta)R$.
+If there are any starts with $|b_i-q a_i|\le10R$, let the
+first and last have indices $i_0,i_1$. Then
+\[
+ b_{i_1}-b_{i_0}\ge q(i_1-i_0)R-20R.
+\]
+This bound uses no independence in the intervening tiles.
+Apart from the outgoing tile at $i_1$, every tile outside this
+stretch starts farther than $10R$ from the line. Thus in all cases
+\[
+ b_N-b_0\ge \min(q,2+\delta)NR-o(\delta k).
+\]
+Now $q-\alpha=q-\sqrt q+O(1/k)$ is bounded below by a
+positive constant, and $2+\delta-\alpha\ge3\delta/4$.
+The last lower bound again exceeds $2r$.
+This proves the first assertion of Theorem~\ref{random}.
+
+\medskip
+\textbf{Why the slope matters.} The allowable average advance
+in a one-interval match is at most $\alpha$ positions per
+input. The line along which kernels can agree has slope
+approximately $\alpha^2$. Following it between two close
+approaches therefore costs too much whenever $\alpha$ is
+bounded away from $1$. Near $1$ the reduced denominator
+is large, so deleting the potentially correlated input marks
+costs little.
+
+\newpage
+\heading{7. The cost of the other two labels}
+We recall a deterministic fact from the companion note
+\emph{How far apart must two distinct greedy sequences stay?}
+Only its qualitative version is needed.
+
+\begin{lemma}\label{binary}
+Write $\ell(n)=1$ if $n=4^a(8b+7)$, and $0$ otherwise.
+Any stretch of length $h$ in $\ell$ fits as a subsequence
+into a stretch of length $h+o(h)$ from any prescribed
+starting position. The error is uniform in both starts.
+\end{lemma}
+\begin{proof}
+Start the output with the same parity as the input, losing
+at most one position. On a match advance both by one, on a
+mismatch advance only the output by two. In any finite
+portion the mismatches form a list $(t_i,t_i+2i)$ for
+consecutive integers $i$, with $t_i$ nondecreasing.
+For a power $Q$ of four, if $Q\mid i$ then $Q\mid t_i$.
+Otherwise adding $2i$ preserves the residue modulo $8$
+after division by the largest power of four in $t_i$.
+Thus retaining indices divisible by $Q$ and dividing the
+positions and indices by $Q$ gives another mismatch list.
+
+Suppose consecutive first positions differ by at least $a\ge0$.
+We choose $Q$ so that in the divided list their difference
+is at least $a+1$. Equality with $a$ would require all $Q$
+old differences to be exactly $a$. For multiples $s,t$ of
+$Q$ this would give $\ell(s+ia)\ne\ell(t+i(a+2))$ for
+every $0\le i\le Q$. For $a=0$ take $Q=64$. The second
+side gives both labels at $t+2$ and $t+28$.
+For $a>0$ take $Q=4^{1+\max(v_4(a),v_4(a+2))}$.
+If $a$ is odd use $i=2$ to give two zeros. Otherwise one
+step size is $2\bmod4$ and the other $4^u v$ with $u\ge1$
+and $4\nmid v$. Choose $i=1$ or $3$ making $iv$ equal to
+$1$ or $2\bmod4$. Again both labels are zero.
+
+Iterating from $a=0$, for each fixed $a>0$ there is a
+fixed product $P$ of these powers such that successive
+positions at indices divisible by $P$ differ by at least $aP$.
+Thus the original mismatch list has at most $2P+h/a$
+entries. This ensures termination. Let $h$ tend to infinity
+and then let $a$ tend to infinity to get $o(h)$ mismatches.
+\end{proof}
+
+Scan a regular target window in order, greedily matching a
+regular input tile. Stop on completing the tile or exhausting
+the window. The number of scanned positions at which the
+current request was $3$ or $4$ is at most $R+o(R)$,
+under the counts of Section~4. Indeed these scans consist of
+$O(1+R/\lambda)$ stretches. Omit each last position and
+partition into pieces of length $P=\lfloor\sqrt\lambda\rfloor$.
+Remainders and pieces containing a mark cost $O(P(1+R/\lambda))$.
+In every other piece greediness matches at least $(1-o(1))P$
+inputs by Lemma~\ref{binary}. A shorter remaining list of
+$3,4$ requests would finish there, contradicting that another
+position is scanned in the same stretch. This proves the bound.
+
+\newpage
+\heading{8. Constructing a match across two output intervals}
+Take $2k\le r\le5k$. We show that almost surely for all
+large $k$ every regular tile fits into its regular window.
+Condition only on the marks in the input tile. If there is a ratio
+$q=A/B$ from Lemma~\ref{depend}, then $q\ge4-O(1/k)$
+so $A\ge4$. Exclude multiples of $A$ from the trials below.
+If no ratio exists, exclude nothing. At all remaining
+eligible target positions the marks are independent of the
+tile and of each other. In fact their kernels differ from
+those at every other position of the target window too.
+
+In the greedy scan, count a trial whenever the current
+request is $2$ and the position is eligible and not excluded.
+The request is known before the target label is revealed.
+At each trial the conditional success probability is
+at least $0.98/(\theta\lambda)$. We can use a fresh independent
+uniform random number at each trial to generate its outcome.
+Consequently, except with probability $O(\exp(-cR/\lambda))$,
+if the scan uses $\lfloor1.3\theta R\rfloor$ trials it gets
+more than $1.1R/\lambda$ successes. This follows by applying
+the binomial lower tail to that many independent uniforms,
+prepared in advance even in case the scan stops earlier.
+
+If the tile fails to fit, the scan exhausts $3R$ positions.
+Under the counts of Section~4, requests for label $2$ then
+use at least $1.8R$ positions by Section~7, in
+$O(1+R/\lambda)$ stretches. Lemma~\ref{eligible} gives
+at least
+\[
+ \tfrac34\theta\cdot1.8R-O((1+R/\lambda)H^s)
+ >1.3\theta R
+\]
+trials. Yet the number of successes cannot exceed the number
+of input marks, which is less than $1.1R/\lambda$. This
+contradiction proves the asserted simultaneous regular fits.
+
+\textbf{An upper bound for the other tiles.} Almost surely,
+eventually every stretch of $L=\lceil C_1\lambda\log k\rceil$
+integers in $[k^2,30k^2]$ contains label $2$ for a sufficiently
+large model-dependent constant $C_1$. Restrict to integers
+$1\bmod (4\prod_{p\in F_+\cup F_-}p)$ and omit any square.
+There are $\gg L$ such eligible positions. They have $h=1$,
+and equal kernels would force a gap $\gg k$, since consecutive
+values $v u^2$ near this range are that far apart. Each
+has probability $\gg1/\lambda$ of a mark, even at exceptional
+integers. The probability of no mark is at most
+$\exp(-cL/\lambda)$, summable even over all $O(k^2)$
+starts if $C_1$ is large enough. The residues $3,7\bmod8$
+always have labels $3,4$, respectively.
+
+\newpage
+\heading{9. From local matches to integer offsets}
+Partition $I_k$ into successive tiles of length $R$,
+with a possible shorter last tile. Begin scanning at
+$r^2+1$ and resume each time at the position immediately
+after the previous tile's final match. For complete tiles
+in regular pairs use the $3R$ bound. For the remaining
+tiles use the bound $RL=O((\log k)^5)$ from Section~8.
+All these bounds apply as long as the next scan starts
+within $7k$ positions of $r^2+1$, since $3R=o(k)$ and
+$RL=o(k)$.
+
+The starts of the windows following complete tiles differ
+from the preceding starts by at least $R$. By bounded
+overlap and Lemma~\ref{depend}, the number of tiles needing
+the larger bound is $O(1+k/(\log k)^8+k^{2/3})$.
+Thus the total number of positions used is at most
+\[
+ 6k+O\big((1+k/(\log k)^8+k^{2/3})(\log k)^5\big)
+ =6k+o(k).
+\]
+The same estimate through a first tile taking the scan
+past $7k$ would be a contradiction, so the bounds apply
+throughout. Since $(r+2)^2-r^2=4r+4\ge8k+4$, the match
+ends strictly before $(r+2)^2$. It never uses the intervening
+square, as no input label is $1$. This proves the second
+assertion of Theorem~\ref{random}.
+
+Finally $\delta k/4$ tends to infinity. Hence the first
+assertion covers the lower test and every fixed offset
+in the far test. The second covers the upper test for
+every fixed $D$. Applying Theorem~\ref{class} gives
+the model's classification.
+
+\heading{What still depends on arithmetic}
+For the actual labels, marking a sum of two squares is
+determined by the valuations at \emph{all} primes
+$3\bmod4$. Distinct kernels need not behave like
+independent trials. In particular the estimates for
+geometric waits and for the adapted trials in Section~8
+are statements about the model. No analogous deterministic
+estimates are established here.
+
+For the conjecture itself, the full classification is
+unnecessary. By Section~2 it suffices to exclude a single
+fixed positive offset eventually. The one-interval
+exclusion in Section~6 proves considerably more in the
+model, but remains open for the original labels.
+\end{document}

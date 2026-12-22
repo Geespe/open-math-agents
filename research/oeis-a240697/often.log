@@ -1,0 +1,1 @@
+'A240697Often.infinitely_many_iff_gaps_six' depends on axioms: [propext, Classical.choice, Quot.sound]

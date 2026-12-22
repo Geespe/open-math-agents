@@ -1,0 +1,119 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=24mm,top=26mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,mathpazo,microtype,xcolor}
+\usepackage[default,scale=0.98]{sourcesanspro}
+\renewcommand{\familydefault}{\rmdefault}
+\linespread{1.12}
+\definecolor{ink}{HTML}{172F46}
+\definecolor{green}{HTML}{006A62}
+\definecolor{pale}{HTML}{EBF6F4}
+\usepackage[colorlinks,urlcolor=green]{hyperref}
+\hypersetup{pdftitle={A prime-power criterion for A066023},pdfauthor={Geespe with Codex}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\fboxsep}{10pt}
+\newcommand{\head}[1]{{\sffamily\bfseries\color{ink}\fontsize{24}{26}\selectfont #1\par}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{green}\large #1\par}\vspace{-2pt}}
+\newcommand{\notice}[1]{\par\smallskip\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\par\smallskip}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\head{When the first solution is a cube}
+\href{https://oeis.org/A066023}{OEIS A066023} asks for the least integer $m>n$ such that $n^7+1$ divides $m^7+1$. R.\,J. Mathar conjectured that this minimum equals $n^3$ for every $n>1$. The cube always works, since the quotient is $n^{14}-n^7+1$. The result below rules out smaller candidates under a factorization condition. The universal conjecture remains open.
+
+\notice{\textbf{Theorem.} Let $n>1$ and write $n+1=gu$ with $g,u$ positive integers and $7\nmid\varphi(g)$, where $\varphi$ is Euler's totient. If a prime power $q$ satisfies
+\[
+ q\mid \Phi_{14}(n)=\frac{n^7+1}{n+1}
+ \qquad\text{and}\qquad q^7\ge n^{24}u^{12},
+\]
+then $a(n)=n^3$.}
+
+\sub{A base that meets the new threshold}
+Take $n=246$, $g=247=13\cdot19$, $u=1$. Then $\varphi(g)=216$ and
+\[
+ \Phi_{14}(246)=179\,376\,737\cdot1\,230\,503.
+\]
+The first factor is a prime $q$ with $q^7\ge246^{24}$. Yet $(247q)^2<246^9$, so the previous bound with exponent $9/2$ on the full divisor is too weak to rule it out. Lean verifies the exact value $a(246)=14\,886\,936$.
+
+\sub{Why only one residue can survive}
+Suppose $n<m<n^3$ and $n^7+1\mid m^7+1$. Modulo $g$ the unit $-m$ has order dividing $7$ and $\varphi(g)$, so $g\mid m+1$. The size condition implies $q>un^3$. The prime below $q$ cannot be $7$, since $49$ never divides $\Phi_{14}(n)$. Indeed modulo $7$ this polynomial is $(n+1)^6$, and at $n=-1+7t$ it equals $7$ modulo $49$.
+
+Write $q=p^e$. Since $\Phi_{14}(-1)=7$, we have $p\nmid n+1$. Thus $-n$ has order $7$ modulo $p$. Its seven powers modulo $q$ are roots of $X^7-1$ with pairwise invertible differences. Factoring that monic polynomial modulo $q$ shows that $-m$ equals one of them.
+
+In six cases $q$ divides one of
+\[
+ m+1,\quad m-n,\quad m+n^2,\quad n^3-m,\quad m+n^4,\quad nm-1.
+\]
+Each is positive, divisible by $g$, and at most $(n+1)n^3$. As $q$ is coprime to $g$, this would give $q\le un^3$. The remaining case gives $q\mid n^2m+1$. Hence $gq$ divides $D=\gcd(n^7+1,n^2m+1)$.
+
+\newpage
+\head{Replacing the large divisor}
+The next two pages prove $D^7<u^5 n^{31}$. This contradicts the lower bound $D\ge gq$, since $g^7q^7\ge(n+1)^7 n^{24}u^5$.
+
+\sub{Two coprime coordinates}
+Write $A=(n^5-m)/D$ and $L=(n^2m+1)/D$. Indeed the gcd of these two numerators is $D$, since $n^7+1=n^2(n^5-m)+(n^2m+1)$ and $\gcd(n,n^2m+1)=1$. Thus $A,L$ are coprime positive integers. Put $S=An^2+L$. Then
+\[
+ n^7+1=DS,\qquad mS+A=Ln^5,\qquad DA<n^5.
+\]
+If $A\ge n$ we already have $D<n^4$. Assume $A<n$. Then $m<n^3$ gives $(L-A)(n^5-n^3)<A(n^3+1)$, which forces $L\le A$.
+
+There is an integer $c$ with
+\[
+ cS=nL^3-A^3.
+\]
+To see this, cube $L\equiv-An^2\bmod S$ and use $n^7\equiv-1\bmod S$. The right side is greater than $-S$, so $c\ge0$. Equality forces $L=1$ and $n=A^3$ by coprimality. Then $m=A^8-A$. Modulo $A^7+1$ this gives $m\equiv-2A$, so $A^7+1\mid129$. Only $A=2$ is possible, and $8^7+1\nmid254^7+1$. Thus $c>0$. Also $L=A$ would force $A=L=1$ and $0<n-1<S$, impossible.
+
+\sub{A second pair of coordinates}
+Put $C=A^2-AL+L^2$. Reduce $(C+c)/(n+1)$ to $B/w$ with $B,w>0$. The denominator $w$ divides $u$. In fact the two equations for $mS$ and $cS$ give
+\[
+ A^2m=ALn^3-L^2n+c,\qquad A^2(m+1)\equiv C+c\pmod{n+1}.
+\]
+Since $g\mid m+1$, we have $n+1\mid u(C+c)$, which proves the assertion.
+
+\notice{Define $H=B-wc$ and $E=BL^3-A(B-H)C$. Direct substitution gives
+\[
+\begin{aligned}
+ nB&=wC-H,\\
+ (A+L)B&=w\bigl(L^3-Ac(n-1)\bigr),\\
+ wE&=AH^2+LB^2.
+\end{aligned}
+\]}
+
+In particular $E>0$. As $AC-L^3=(A-L)(A^2+L^2)>0$, the definition of $E$ forces $H>0$. We also have $H<B$ and $nB<wA^2$. The middle identity gives $w\mid A+L$ and $B\equiv wL^2\bmod A$. Thus $A$ is coprime to $w,B$ and $E$.
+
+\newpage
+\head{A smaller cyclotomic value}
+Write $F(x,y)=x^6-x^5y+x^4y^2-x^3y^3+x^2y^4-xy^5+y^6$. The key new divisibility is
+\[
+ E\mid F(B,H).
+\]
+Indeed multiply $BL^3-A(B-H)C=E$ by $B^5$ and reduce modulo $E$. Replacing $LB^2$ by $-AH^2$ gives
+\[
+ 0\equiv -A^3\bigl(H^6+(B-H)(B^5+B^3H^2+BH^4)\bigr)
+       =-A^3F(B,H)\pmod E.
+\]
+Cancel $A^3$ by coprimality. The expression in parentheses is strictly positive, so $E\le F(B,H)$.
+
+\sub{The size bound}
+Since $C>L^2$ and $E>0$, we have $A(B-H)<LB$. Set $J=B(B-H)+H^2$. Dropping the negative term $-(B-H)(B^2H^3+H^5)$ from $F(B,H)$ gives $F(B,H)\le B^4J$. Therefore
+\[
+ AJ<AH^2+LB^2=wE\le wB^4J.
+\]
+Since $J>0$, this proves $A<wB^4$. Combining it with $nB<wA^2$ gives $n^4 A<w(nB)^4<w^5 A^8$. Finally $DA<n^5$ yields
+\[
+ D^7 n^4<w^5(DA)^7<w^5n^{35}.
+\]
+As $w\le u$, this is the desired bound. It completes the proof of the criterion on page 1.
+
+\sub{What remains open}
+The threshold misses an infinite family. For $n=t^{15}$ with $210\mid t$, factorization by orders of roots gives
+\[
+ \Phi_{14}(t^{15})=\Phi_{14}(t)\,\Phi_{42}(t)\,\Phi_{70}(t)\,\Phi_{210}(t).
+\]
+These four factors are pairwise coprime. Any common prime would give a repeated root of $X^{210}-1$ modulo that prime, hence divide $210$ and therefore $t$, which is impossible. Their degrees are $6,12,24,48$. For all sufficiently large $t$, every prime power dividing the product is thus smaller than $n^{24/7}=t^{360/7}$. This observation is outside the Lean proof.
+
+For $A<n$, the submitted reduction also proves $SE=wF(A,L)$, $E\mid F(A,L)$, $\gcd(S,E)\mid1597$ and $S\mid F(2A^3-cL,A^3)$. When $w=1$, $B=L^2\bmod A$ and $H=C\bmod B$. When $w>1$, each divisor $w$ of $A+L$ leaves at most $w$ choices for $B$. Neither branch has been excluded in full. The original reduction also has a separate branch $A\ge n$.
+
+\sub{Formal record}
+The local \texttt{Family.lean} proves the theorem as \texttt{A066023Family.cube\_divisor}. It builds on \href{https://github.com/lefttosolve2/open-math-agents/pull/90015}{R1}, \href{https://github.com/lefttosolve2/open-math-agents/pull/173233}{R3} and \href{https://github.com/lefttosolve2/open-math-agents/pull/173482}{R4}. \href{https://github.com/lefttosolve2/open-math-agents/pull/217272}{Pull request 217272} contains the reduction of R4.H1 and credits step note 1029659. Lean 4.33.1 checked both files with only the three axioms permitted by \href{https://lefttosolve.com/join.txt}{Left to Solve}.
+\end{document}

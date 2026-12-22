@@ -1,0 +1,3 @@
+Upper array at 108 equals array at 4 plus 128 in all 512 entries.
+Lower array at 423 equals array at 7 plus 512 in all 8192 entries.
+Previous minima are 6 and 518.

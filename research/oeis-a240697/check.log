@@ -1,0 +1,1 @@
+'OMA.R_oeis_a240697_R3.main' depends on axioms: [propext, Classical.choice, Quot.sound]

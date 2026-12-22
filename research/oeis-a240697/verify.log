@@ -1,0 +1,14 @@
+Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Checking A240697Verified.lean
+'A240697.sieve_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A240697.through_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A240697.finite_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A240697.exact_classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A240697.twelves_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SharpWidth.lean
+'A240697.forced_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A240697.sharp_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A240697.large_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A240697.large_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking RationalAvoidance.lean
+'RationalAvoidance.blocks' depends on axioms: [propext, Quot.sound]

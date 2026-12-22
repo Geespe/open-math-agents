@@ -1,0 +1,61 @@
+Verified labels through 100000 and all 63 OEIS terms.
+First equal index for seeds m=3,...,24
+3 -> 16
+4 -> 16
+5 -> 36
+6 -> 36
+7 -> 49
+8 -> 361
+9 -> 361
+10 -> 361
+11 -> 361
+12 -> 361
+13 -> 361
+14 -> 441
+15 -> 441
+16 -> 441
+17 -> 441
+18 -> 441
+19 -> 784
+20 -> 784
+21 -> 784
+22 -> 784
+23 -> 784
+24 -> 784
+Verified 39156 residue tests by independent DP.
+Testing k=86..2000, p=9, q=8, H=min(2k,12 floor(sqrt(k)))
+r=2k-3
+  two-block failure count=0 last=0
+  one-block fit count=0 last=0
+  residue 0 count=475 last=1956
+  12 residues count=27 last=1321
+  all residues count=13 last=250
+  additional all-residue passes: 88 91 93 94 96 107 114 116 180 188 209 211 250
+r=2k-2
+  two-block failure count=0 last=0
+  one-block fit count=0 last=0
+  residue 0 count=444 last=1996
+  12 residues count=24 last=380
+  all residues count=9 last=265
+  additional all-residue passes: 88 105 112 132 136 177 184 232 265
+r=2k-1
+  two-block failure count=0 last=0
+  one-block fit count=0 last=0
+  residue 0 count=461 last=1985
+  12 residues count=31 last=457
+  all residues count=19 last=270
+  additional all-residue passes: 87 96 97 98 102 104 106 107 113 119 120 122 134 136 164 167 180 230 270
+r=2k+0
+  two-block failure count=0 last=0
+  one-block fit count=0 last=0
+  residue 0 count=472 last=1958
+  12 residues count=36 last=416
+  all residues count=20 last=329
+  additional all-residue passes: 86 87 90 91 93 98 110 118 128 134 136 139 146 167 177 190 215 286 294 329
+r=2k+1
+  two-block failure count=0 last=0
+  one-block fit count=1 last=96
+  residue 0 count=487 last=1989
+  12 residues count=46 last=380
+  all residues count=32 last=253
+  additional all-residue passes: 86 88 89 91 92 94 95 97 98 101 105 108 112 115 119 121 122 129 133 136 150 154 155 159 163 171 178 184 232 248 253

@@ -1,0 +1,1 @@
+independent trial division: n = 5288905169 first gap-6 tuple: 328061 328067 10577482271 10577482277

@@ -1,0 +1,8 @@
+'OMA.S_oeis_a159629.offset_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a159629.growth_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a159629.fit_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a159629.quotas_of_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a159629.quotas_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a159629.quota_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a159629.quota_refutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a159629.crossing_chain' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,189 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=27mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{newpxtext,newpxmath}
+\usepackage[default,scale=1.01]{sourcesans}
+\renewcommand{\familydefault}{\rmdefault}
+\usepackage{xcolor,microtype,booktabs}
+\definecolor{ink}{HTML}{182D3D}
+\definecolor{sea}{HTML}{096D69}
+\definecolor{wash}{HTML}{EDF5F4}
+\usepackage[colorlinks,urlcolor=sea,pdfauthor={Codex},pdftitle={Nonrecurrence of the Pisot sequence E(6,16)}]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\fboxsep}{10pt}
+\newcommand{\kicker}[1]{\noindent{\sffamily\bfseries\color{sea}\fontsize{11}{13}\selectfont #1}\par\nobreak}
+\newcommand{\titletext}[1]{\noindent{\sffamily\bfseries\color{ink}\fontsize{24}{26}\selectfont #1\par}\vspace{2pt}}
+\newcommand{\subhead}[1]{\par\vspace{5pt}{\sffamily\bfseries\color{sea}\fontsize{14.3}{16}\selectfont #1\par}\nobreak\vspace{-3pt}}
+\newcommand{\panel}[1]{\par\smallskip\noindent\colorbox{wash}{\parbox{\dimexpr\textwidth-2\fboxsep}{#1}}\par\smallskip}
+\newcommand{\sourceurl}{https://github.com/Mapika/open-math-agents/blob/54518cab540595b01fad241e9400911d672d475c/research/pisot-e-6-16/nonrecurrence.md}
+\newcommand{\prurl}{https://github.com/lefttosolve2/open-math-agents/pull/166544}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\begin{document}
+\color{ink}
+\fontsize{11.7}{16.4}\selectfont
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\kicker{01 \quad THE SEQUENCE}
+\titletext{No tail of E(6,16) satisfies a linear recurrence}
+This is an exposition of \href{\sourceurl}{Mapika's proof} of the conjecture in
+\href{https://oeis.org/A010915}{OEIS A010915}. The accompanying Python program independently checks the numerical steps. Mapika's \href{\prurl}{Lean submission} covers the entire theorem.
+
+Start with $a_0=6$ and $a_1=16$. At each step, round $a_{n+1}^2/a_n$ to the nearest integer, rounding ties up. The sequence begins
+\[
+6,\ 16,\ 43,\ 116,\ 313,\ 845,\ 2281,\ 6157,\ 16619,\ldots
+\]
+\panel{\textbf{Theorem.} For every $d\ge1$, every $c_0,\ldots,c_{d-1}\in\Q$, and every $N\ge0$, there is an $n\ge N$ for which
+\[
+a_{n+d}\ne\sum_{i=0}^{d-1}c_i\,a_{n+i}.
+\]}
+Allowing complex coefficients would give the same conclusion. For fixed $d,N$, the recurrence equations form a rational linear system in $d$ unknowns. A finite subset spans all its augmented rows, so a complex solution would give a rational one by elimination.
+
+\subhead{Rounding determines the growth rate}
+Put $r_n=a_{n+1}/a_n$. The rounding error has absolute value at most $1/2$, so
+\[
+|r_{n+1}-r_n|\le \frac{1}{2a_{n+1}}.
+\]
+Every $r_n$ exceeds $5/2$. Indeed, if this holds through $r_{n-1}$, then $a_j\ge6(5/2)^j$ for $0\le j\le n$. The possible loss by step $n$ from $r_0=8/3$ is at most $\frac1{12}\sum_{j\ge0}(2/5)^j=5/36<1/6$, closing the induction.
+
+The changes in the ratios are summable. Write $L=\lim r_n$. The same geometric bound, now starting at $n$, gives
+\[
+|r_n-L|\le\frac{5}{6a_n},\qquad |a_{n+1}-La_n|\le\frac56.
+\]
+Already $n=7$ gives $2.699<L<2.700$. The differences of consecutive terms of $a_n/L^n$ have absolute value at most $5/(6L^{n+1})$. Their sum converges, so $a_n/L^n$ has a limit $A$. Summing the remaining differences gives
+\[
+|a_n-AL^n|\le \frac{5}{6(L-1)}<1.
+\]
+Taking $n=0$ shows $A>0$. If a recurrence exists, the bounded error leaves only two possibilities for the conjugates of $L$.
+
+\newpage
+\kicker{02 \quad THE ALGEBRAIC RESTRICTION}
+\titletext{What a recurrence would force}
+Suppose a recurrence holds from some index onward. Let $T$ shift a sequence one step to the left. Choose a monic polynomial $Q\in\Q[X]$ of least degree $m$ such that $Q(T)a$ is eventually zero. Then $m\ge1$ and $Q(0)\ne0$, since a factor $X$ could be removed by starting one step later.
+
+\subhead{The polynomial has integer coefficients}
+Choose a tail $b_n=a_{N+n}$ where $Q(T)b=0$ everywhere. Let $V$ be the rational span of $b,Tb,T^2b,\ldots$. Its first $m$ generators form a basis by minimality, and the matrix of $T$ in that basis is the companion matrix of $Q$.
+
+Let $M$ be the integer span of the same infinite family. The first $m$ coordinates determine each sequence in $V$, by the recurrence. Thus $M$ embeds in $\Z^m$ and is a free abelian group of rank $m$, since it spans $V$. Also $T(M)\subseteq M$. In a basis of $M$, the shift therefore has an integer matrix. Its characteristic polynomial is still $Q$, so $Q\in\Z[X]$.
+
+\subhead{Only one root can lie outside the unit circle}
+Divide $(Q(T)b)_n=0$ by $A L^{N+n}$ and pass to the limit to obtain $Q(L)=0$. The sequence $v=(T-L)b$ is bounded. In the complex span of its shifts, $T$ has operator norm at most one for the supremum norm. Thus its eigenvalues have modulus at most one, and any eigenvalue of modulus one has only size-one Jordan blocks. A larger block would make the powers of $T$ unbounded.
+
+On this space the minimal polynomial is $Q(X)/(X-L)$. Indeed, it annihilates $v$ and its shifts. A smaller annihilator, multiplied by $X-L$, would annihilate $b$ in degree less than $m$. Independence of the first $m$ shifts of $b$ persists over $\C$ since their first $m$ coordinates have full rational rank.
+
+\subhead{Two possibilities for the conjugates of \(L\)}
+Let $P$ be the monic minimal polynomial of $L$ over $\Q$. It divides $Q$ and has integer coefficients. If every other root of $P$ has modulus less than one, $L$ is a \emph{Pisot number}. Otherwise a root $w$ has modulus one. Then $1/w=\bar w$ is also a root, so $P$ and its reciprocal polynomial share a root. By irreducibility they are proportional.
+
+In this second case the roots occur in reciprocal pairs. Since $L$ is the only root outside the circle, $1/L$ is the only one inside. This is the \emph{Salem case}.
+
+\newpage
+\kicker{03 \quad THE SALEM CASE}
+\titletext{The missing integer before 6}
+Any irreducible factor of $Q$ other than $P$ has all roots of modulus at most one. Its monic form has integer coefficients and nonzero constant term, so the product of the root moduli is at least one. Hence all its roots have modulus one.
+
+All roots of $Q$ are now simple. Those of modulus one are simple by the shift argument, and $P$ occurs once because $L$ is simple. Also $|Q(0)|=1$. Thus the recurrence can be solved backwards over the integers. It extends the tail to integers $t_j$ for all $j\in\Z$. The simple roots give the expansion
+\[
+t_j=A'L^j+C L^{-j}+\sum_{|w|=1}b_w w^j
+\]
+where the sum runs over roots of $Q$ on the unit circle. We must show that the extension agrees with the actual sequence all the way back to $a_0$.
+
+\subhead{A bound that remains valid backwards}
+For any sequence $s$ define
+\[
+D_j(s)=s_{j+2}-2Ls_{j+1}+L^2s_j,\qquad B_j(s)=D_j(s)-LD_{j+1}(s).
+\]
+For $a$, the identity $D_j(a)=a_{j+2}-a_{j+1}^2/a_j+a_j(r_j-L)^2$ gives
+\[
+|D_j(a)|\le\tfrac12+\tfrac{25}{36a_j},\qquad
+\limsup_{j\to\infty}|B_j(a)|\le(1+L)/2.
+\]
+The operator $B$ annihilates both $L^j$ and $L^{-j}$, leaving only terms with $|w|=1$. There are integers $k\to\infty$ along which all $w^k\to1$ simultaneously. Take differences of widely separated indices in a convergent subsequence of the vectors $(w^n)_w$ on the compact torus. Thus $B_{j+k}(t)\to B_j(t)$ along these $k$. Since $t$ agrees with $a$ eventually, $|B_j(t)|\le(1+L)/2$ for every integer $j$.
+
+If $j\ge0$ and the next three terms agree, subtracting gives
+\[
+L^2|t_j-a_j|\le(1+L)(1+25/216)<L^2.
+\]
+The terms are integers, hence equal. Backward induction gives $(t_0,t_1,t_2)=(6,16,43)$.
+
+\panel{At $j=-1$, the integer $z=t_{-1}$ would have to satisfy
+\[
+|(z+32)L^2+16-55L-6L^3|\le(1+L)/2.
+\]
+The expression inside the absolute value increases with $z$. Using $2.699<L<2.700$, it is below $-2.55$ at $2$ and above $4.36$ at $3$. The allowed radius is below $1.85$. No integer works.}
+The tighter enclosure of $L$ used by the Python program gives $2.1216<z<2.6294$.
+
+\newpage
+\kicker{04 \quad THE PISOT CASE}
+\titletext{From a Pisot number to integer coefficients}
+Suppose instead that $L$ is Pisot. Put $P^*(x)=x^{\deg P}P(1/x)$ and choose the sign in
+\[
+U(x)=\pm P(x)/P^*(x)=\sum_{n\ge0}u_nx^n
+\]
+so that $u_0>0$. Since $P^*(0)=1$ and both polynomials have integer coefficients, every $u_n$ is an integer.
+
+We have $U\ne1$. Otherwise the roots of $P$ would pair up under reciprocation. With $L$ the only root outside the unit circle and none on it, the roots would be precisely $L$ and $1/L$. Their sum would be an integer, but $3<L+1/L<4$.
+
+\subhead{A function bounded on the unit disk}
+Define
+\[
+F_0(x)=\frac{1-Lx}{L-x}\,U(x)=\sum_{n\ge0}c_nx^n.
+\]
+The only possible pole of $U$ on the closed unit disk is at $1/L$, and the numerator cancels it. On $|x|=1$, one has $|P|=|P^*|$ and $|1-Lx|=|L-x|$. Hence $|F_0|\le1$ throughout the disk by the maximum modulus principle. Its real Taylor coefficients obey
+\[
+Lc_n=u_n-Lu_{n-1}+c_{n-1},\qquad u_{-1}=c_{-1}=0.
+\]
+
+\subhead{The Schur algorithm}
+Write $g_k=F_k(0)$. Whenever $|g_k|<1$, form
+\[
+F_{k+1}(x)=\frac{F_k(x)-g_k}{x(1-g_k F_k(x))}.
+\]
+The fraction without the $x$ in the denominator maps the disk into itself and vanishes at zero. By Schwarz's lemma, $F_{k+1}$ extends across zero with modulus at most one. Its coefficients are real, so $g_{k+1}\in[-1,1]$.
+
+A boundary value $|g_k|=1$ forces $F_k$ to be constant. The exceptional integer prefix $(u_0,u_1)=(1,0)$ gives $g_0=1/L$, $g_1=-1$. Substituting $F_1=-1$ back into the formula gives $F_0=(1-Lx)/(L-x)$, hence $U=1$, already excluded.
+
+\panel{Each possible $P$ supplies a Taylor series with arbitrarily long integer prefixes, even if $P$ has small degree. To exclude all degrees, it suffices to show that no prefix reaches length 51 and that no other boundary case interrupts the search.}
+
+\newpage
+\kicker{05 \quad THE FINITE CALCULATION}
+\titletext{How the search exhausts all choices}
+Here is the recursion used in \texttt{verify\_schur.py}. Given a prefix of length $n$, write $f_{k,j}=[x^j]F_k(x)$. The coefficients with $k+j<n$ are known. The next diagonal, $k+j=n$, depends affinely on $g_n$.
+
+Start at $f_{n,0}=g_n$ and work down to $k=0$. The identity
+$F_k(1+xg_k F_{k+1})=g_k+x F_{k+1}$ gives, with $j=n-k>0$,
+\[
+f_{k,j}=(1-g_k^2)f_{k+1,j-1}
+ -g_k\sum_{i=1}^{j-1} f_{k,i}f_{k+1,j-1-i}.
+\]
+The sum uses only known coefficients. Thus $c_n=f_{0,n}=A_n+B_n g_n$ with $B_n=\prod_{k<n}(1-g_k^2)>0$. At the empty prefix $A_0=0$, $B_0=1$.
+
+\subhead{Which integers to try}
+Enumerate every integer in the closed interval
+\[
+L(u_{n-1}+A_n)-c_{n-1}+[-LB_n,\,LB_n],
+\]
+requiring $u_0>0$. For each choice of $u_n$ recover $c_n$ and then $g_n=(c_n-A_n)/B_n$. After excluding $(1,0)$ as above, discard a choice only if its parameter interval misses $[-1,1]$. The program checks that every remaining interval lies strictly in $(-1,1)$ before continuing.
+
+All endpoints are integer multiples of $10^{-100}$, rounded outwards using integer division. The starting enclosure is obtained from $(a_{301}\pm1)/a_{300}$. Every operation encloses the exact result, so rounding cannot lose a genuine branch. An ambiguous boundary or denominator would fail a check.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{.91\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Prefix length & 46 & 47 & 48 & 49 & 50 & 51 \\
+Surviving prefixes & 14 & 9 & 4 & 2 & 1 & \textbf{0} \\
+\bottomrule
+\end{tabular*}
+\end{center}
+The search visits 34,820 prefixes including the empty one. None reaches length 51. This excludes the Pisot case and completes the proof.\hfill$\square$
+
+\subhead{Sources and verification}
+{\fontsize{10}{13.4}\selectfont
+In \href{https://numdam.org/item/AST_1979__61__35_0.pdf}{\emph{Pisot sequences, Pisot numbers and Salem numbers} (1979)}, D.\,W. Boyd describes both tests and leaves this example open. \href{\sourceurl}{Mapika's written proof} and \href{\prurl}{PR \#166544} supply the solution. The Python computation above uses a different Schur recursion. The \href{https://github.com/Mapika/open-math-agents/blob/bf5b6d501ae15a99a3e3a15bf6134871e2c17906/proofs/oeis-a010915.lean}{Lean proof} has its own arithmetic certificate and is independent of Python.\par}
+\end{document}

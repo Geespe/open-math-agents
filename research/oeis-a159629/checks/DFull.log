@@ -1,0 +1,6 @@
+'OMA.S_oeis_a159629.finite_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a159629.narrow_boundary_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a159629.separated_by_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a159629.refute_of_narrow_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a159629.values_102400' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a159629.no_meeting_to_102400' depends on axioms: [propext, Classical.choice, Quot.sound]

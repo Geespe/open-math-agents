@@ -1,0 +1,4 @@
+'A066023Family.cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A066023Family.cube246' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A066023Family.scaled_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A066023Family.cube_divisor' depends on axioms: [propext, Classical.choice, Quot.sound]

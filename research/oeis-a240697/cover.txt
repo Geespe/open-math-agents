@@ -1,0 +1,15 @@
+direct block OK; candidates=9526 max p=524197
+block 1024 of 9536, misses so far 46
+block 2048 of 9536, misses so far 46
+block 3072 of 9536, misses so far 46
+block 4096 of 9536, misses so far 46
+block 5120 of 9536, misses so far 46
+block 6144 of 9536, misses so far 46
+block 7168 of 9536, misses so far 46
+block 8192 of 9536, misses so far 46
+block 9216 of 9536, misses so far 46
+N=10000000000 missing=46 covered=9999999954
+1 2 3 4 5 6 7 8 9 10 16 19 31 34 44 64 76 79 86 124 139 181 229 259 269 274 314 391 404 484 499 604 619 691 709 716 859 1054 1129 1399 1469 1559 1574 2729 4006 5804 
+Largest first p = 328061 at n = 5288905169
+wall time 58.641 s
+PASS. All other n admit a gap-six witness.

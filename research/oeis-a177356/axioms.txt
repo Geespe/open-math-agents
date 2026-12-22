@@ -1,0 +1,10 @@
+Lean 4.33.1, autoImplicit disabled
+Imported OMAStatements.S_oeis_a177356
+A177356ModularPeriod.lean SHA-256 b66537d09a701e92d69ea0d6a8f609277a072e3b5d2f751f0fb5fc51eb456e83
+
+'RumorPeriod.max_in_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RumorPeriod.recurrent_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RumorPeriod.three_digits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RumorPeriod.power_carry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RumorPeriod.scaled_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RumorPeriod.hit_of_periodic_mod' depends on axioms: [propext, Classical.choice, Quot.sound]

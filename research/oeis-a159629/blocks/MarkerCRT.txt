@@ -1,0 +1,14 @@
+k = 0 (mod 65536), plus 31600 distinct odd prime-square conditions.
+largest prime 1670491, k > 6400, J = 48, input length = 2304
+start root, final offset, W, V, largest two-wait
+2k-4 4761 1470 987 130
+2k+0 2304 0 0 0
+2k+1 5184 1672 1208 133
+2k+2 5184 1772 1108 137
+k = 4 (mod 65536), plus 31600 distinct odd prime-square conditions.
+largest prime 1670491, k > 6400, J = 48, input length = 2304
+start root, final offset, W, V, largest two-wait
+2k-4 2304 0 0 0
+2k+0 4624 1385 935 125
+2k+1 4761 1324 1133 121
+2k+2 4900 1582 1014 128

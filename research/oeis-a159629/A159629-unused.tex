@@ -1,0 +1,508 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor}
+\definecolor{ink}{HTML}{144E65}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={The cost of unused sums of two squares in OEIS A159629}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\heading}[1]{\section*{\color{ink}#1}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sums}{\mathcal S}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\countm}[1]{M(#1)}
+\setlength{\parskip}{3pt}
+\raggedbottom
+\begin{document}
+\noindent{\small\bfseries\color{ink} OEIS A159629 \hfill PARTIAL RESULT}
+\par\medskip
+\noindent{\LARGE\bfseries The cost of unused sums of two squares}
+\par\medskip
+
+Let $c(n)$ be the fewest squares needed to sum to $n$.
+Start $S_m(1)=m^2$ and choose $S_m(n)$ for $n>1$ as the first
+integer above $S_m(n-1)$ with label $c(n)$.
+\href{https://oeis.org/A159629}{Shevelev's conjecture} says that
+each $S_m$ with $m>2$ eventually agrees with $S_2$.
+
+Consider matching the labels strictly between the squares $k^2$
+and $(k+1)^2$ inside the interval between $(2k+1)^2$ and
+$(2k+2)^2$. If this is impossible for all sufficiently large $k$,
+the conjecture is false. We prove the following restriction on
+such matches in ordinary mathematics.
+
+\begin{quote}
+If the greedy match passes at least a constant times $k/\sqrt{\log k}$
+unused sums of two squares, it spends at least a constant times
+$k/\log\log k$ extra positions on requests for labels $3$ and $4$.
+\end{quote}
+
+The proof uses only single-interval sieve estimates and the
+three-square theorem. It allows the match to choose its offsets
+adaptively. We deduce an unconditional bound on waits for label $2$
+in any successful match outside a set of exceptional roots of
+density zero. At exceptional roots, we give an additional test
+in terms of the distribution of the waits. The remaining obstacle
+is to estimate these waits from below. We do not settle the
+conjecture or claim Lean verification of the results here.
+
+\heading{1. Three ways to count skipped positions}
+Write $\sums=\{u^2+v^2:u,v\in\Z\}$ and call its elements marks.
+Let $M(D)=\#(D\cap\sums)$. Put $a=k^2$, $b=(2k+1)^2$, and
+\[
+ I=(a,a+2k],\qquad J=(b,b+4k+2].
+\]
+Intervals are restricted to integers. Each mark in either interior
+has label $2$. Define $f(a)=b$ and read the requests on $I$
+greedily starting just after $b$. Say the block \emph{fits} if
+$T=f(a+2k)-b\le4k+2$. Greedy matching ends no later than
+any other increasing match. Since $c(4n)=c(n)$, arbitrarily large
+candidates of the required label exist.
+
+Write $e_s=f(s)-f(s-1)-1$ for $s\in I$ and put
+\[
+ B_2=\sum_{s\in I\cap\sums}e_s,\quad
+ B_{34}=\sum_{s\in I\setminus\sums}e_s,\quad
+ U=M((b,b+T])-M(I).
+\]
+Thus $T=2k+B_2+B_{34}$. For a fit, $U$ counts exactly the
+unused target marks traversed by the greedy match. Such a mark
+is skipped in a step serving a request for label $3$ or $4$.
+Indeed, a request for label $2$ takes the first available mark.
+All $3,4$ steps advance by at most eight, since $3$ and $7$
+modulo eight have labels $3$ and $4$ respectively.
+
+Set $\lambda=\sqrt{\log k}$ and $H=\log\log k$, using natural
+logarithms. In estimates, $k$ is sufficiently large.
+
+\begin{theorem}\label{trade}
+Uniformly for every fit and parameters
+\[
+ \lambda^{-1/2}\le\epsilon\le\eta/100,\qquad
+ \eta\le1,\qquad 1\le A\le\lambda,
+\]
+one has
+\[
+ U\ll 1+\frac{k}{\lambda}
+       \left(\eta+\frac{A\epsilon}{\eta}\right)
+       +\frac{H B_{34}}{\epsilon\lambda}+\frac{B_2}{A\lambda}.
+\]
+The implied constant is absolute. In particular, for every fixed
+$d>0$, if $U\ge d k/\lambda$, then $B_{34}\gg_d k/H$.
+\end{theorem}
+
+\heading{2. Two elementary bounds}
+\begin{lemma}\label{cap}
+Write $D(s)=f(s)-s$. On a consecutive segment of inputs,
+let the minimum and maximum offsets be $u,v$. If $[u,v]$
+contains no multiple of $Q=4^j$, $j\ge1$, then the segment
+has length at most $2Q-1+(6j+1)(v-u)$.
+\end{lemma}
+\begin{proof}
+The offsets are positive and nondecreasing. Write an offset
+$d=4^t w$ with $4\nmid w$. One of $7+w,7-w$ is nonzero
+modulo four. In the first case take the input, and in the
+second case the output, congruent to $7\cdot4^t$ modulo
+$8\cdot4^t$. By Legendre's and Lagrange's theorems that
+number has label $4$ and its partner does not. Thus the
+run at $d$ lasts at most $8\cdot4^t-1$ places.
+On the indicated offset interval this bound equals
+$7+24\sum_{r=1}^{j-1}4^{r-1}\mathbf1_{4^r\mid d}$.
+Sum over $d$, counting at most $1+(v-u)/4^r$ multiples
+of each power.
+\end{proof}
+
+\begin{lemma}\label{pairs}
+Uniformly over any interval $D$ of length at most $5k$ and
+any $d\ge1$,
+\[
+ M(D)\ll k/\lambda,\qquad
+ \#\{n\in D:n,n+d\in\sums\}\ll (k/\lambda^2)d/\varphi(d).
+\]
+If $E\subset[1,N]$ is an interval then
+$\sum_{d\in E}d/\varphi(d)\ll |E|+\log(2N)$,
+where $|E|$ is its cardinality.
+\end{lemma}
+\begin{proof}
+At each prime $p\equiv3\bmod4$ forbid the residues modulo $p^2$
+with $v_p(n)=1$. For pairs also forbid $v_p(n+d)=1$ if
+$p\nmid d$. These two sets are then disjoint. All counted
+numbers survive by the two-square theorem. The forbidden density
+is $g(p)=(p-1)/p^2$ or $2(p-1)/p^2$. For any squarefree
+product $q$ of inert primes, counting simultaneous forbidden
+classes modulo $q^2$ incurs error $O(q^2)$ by the Chinese
+remainder theorem.
+
+Use the upper fundamental lemma of sieve theory \cite{tao} at
+level $P=k^{1/4}$ and prime cutoff $z=P^{1/s}$ for a sufficiently
+large absolute $s$. The sieve product over $w\le p<z$ has
+reciprocal $\ll\log z/\log w$ by Mertens' theorem in
+progressions, uniformly in $d$. Thus the upper bound is
+$\ll k\prod_{p<z}(1-g(p))+P^3$, with the product over inert
+primes. Single and double exclusions give respectively
+$O(1/\sqrt{\log z})$ and $O(1/\log z)$ for the product.
+Replacing a double by a single exclusion at $p\mid d$
+costs at most $(1-1/p)^{-1}$. This proves the first two bounds.
+
+For the last bound expand
+$d/\varphi(d)=\sum_{r\mid d}\mu^2(r)/\varphi(r)$.
+Counting multiples costs $\ll |E|+ \sum_{r\le N}1/\varphi(r)$
+since $\sum_r\mu^2(r)/(r\varphi(r))$ converges by its Euler
+product. The remaining sum is $O(\log(2N))$ by the same
+expansion and the harmonic sum.
+\end{proof}
+
+\heading{3. Proof of the bound for unused marks}
+\begin{proof}[Proof of Theorem~\ref{trade}]
+Discard unused marks within $\eta\lambda$ of any other mark,
+including marks outside $J$. Lemma~\ref{pairs} applied in both
+directions, enlarging $J$ by $\eta\lambda$ on each side,
+bounds the number discarded by $O(\eta k/\lambda)$.
+Call the remaining marks isolated.
+
+For an isolated unused mark $y$ take the unique $x$ with
+$f(x)<y<f(x+1)$. Put
+\[
+ m=\lfloor\eta\lambda/16\rfloor,\qquad
+ l=\lfloor\epsilon\lambda\rfloor.
+\]
+The $m+1$ indices from $x-m$ through $x$ are in $I$ and
+unmarked. Indeed the last input mark at or before $x$
+(including $a$) has image at distance greater than $\eta\lambda$
+from $y$. From there to $f(x+1)$ each step advances by at
+most eight. For the same reason the indices $x$ of distinct
+isolated unused marks are more than $m$ apart. If another
+such index were in $[x-m,x]$, all intervening steps would
+advance by at most eight, and the two marks would have
+distance at most $8(m+1)<\eta\lambda$.
+
+Discard the $O(1)$ indices $x$ with $x+2m>a+2k$.
+Let $C_x$ be the sum of the costs $e_s$ of unmarked
+requests on $[x-m,x+2m]$. The index spacing gives
+$\sum C_x\le4B_{34}$. Discard indices with
+$C_x>l/(100H)$, at cost $O(H B_{34}/(\epsilon\lambda))$
+indices.
+
+Let $Q$ and $q$ be the largest powers of four at most
+$m/4$ and $l/4$, respectively. Thus $q\mid Q$.
+Both are at least four for large $k$. On $[x-m,x]$
+the offsets span at most $C_x$. Since
+$6\log_4 Q+1\le4H$ for large $k$, Lemma~\ref{cap}
+forces a multiple of $Q$ into $[D(x-m),D(x)]$.
+
+There must be an input mark in $[x+1,x+l]$. Otherwise
+the same argument forces a multiple of $q$ into
+$[D(x+1),D(x+l)]$. These two offset intervals are disjoint
+since $e_{x+1}\ge1$, and their joint span is at most
+$C_x<q$. They cannot contain two different multiples of $q$.
+
+Let $s$ be the first such input mark and $y'=f(s)$.
+Distinct retained indices $x$ give distinct $s$ since $l<m$.
+The mark $y'$ is the first after $y$, because all steps
+between $x$ and $s-1$ advance by at most eight, $8l<\eta\lambda$,
+and the step at $s$ takes the first available mark.
+Discard cases with another input mark in $[s+1,s+m]$.
+Lemma~\ref{pairs} bounds their number by $O(\eta k/\lambda)$.
+We can now apply Lemma~\ref{cap} on $[s,s+m]$.
+Its offset span is at most $C_x$, so it too contains a
+multiple of $Q$.
+
+Both $D(x)$ and $D(s)$ are therefore at distance at most
+$C_x$ from $Q\Z$. Since $0<y-f(x)<8$ and $s-x\le l$,
+\[
+ d=y'-y=D(s)-D(x)+(s-x)-(y-f(x))
+ \quad\Longrightarrow\quad \dist(d,Q\Z)\le2l .
+\]
+Also $d\le 8l+1+e_s$. Thus gaps $d>A\lambda$ cost at least
+$A\lambda/2$ in $e_s$ apiece. There are $O(B_2/(A\lambda))$
+such gaps.
+
+The remaining $d$ lie in $O(A/\eta)$ intervals of length
+$O(l)$ in $[1,A\lambda]$, since $Q\asymp\eta\lambda$.
+By Lemma~\ref{pairs} they occur between target marks
+at most $O((k/\lambda^2)(A/\eta)l)$ times in all, using
+$\log(2A\lambda)=o(l)$. This proves the bound. For its
+last assertion use $B_2\le2k+2$. First take $\eta$ small
+and $A$ large in terms of $d$, and then $\epsilon$ small.
+\end{proof}
+
+\heading{4. The entire target interval}
+Put
+\[
+ u=\frac{\lambda}{k}\max(0,M(J)-M(I)).
+\]
+This depends on the two intervals alone. The greedy endpoint
+can leave some of the marks of $J$ untouched. The following
+bound allows for that loss.
+
+\begin{corollary}\label{whole}
+There are absolute constants $c_0,C_0>0$ such that a fit
+requires
+\[
+ H\left(1-\frac{B_2}{2k}\right)\ \ge\
+ c_0 u^4-C_0 H^{-4}
+\]
+for all sufficiently large $k$.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{pairs}, $0\le u\le C_1$ for an absolute
+$C_1\ge1$. Put $v=u/C_1$. For $v<H^{-1}$ the claim follows
+from $B_2\le2k+2$. Otherwise let $L=4k+2-T$. If
+$L\ge v^4 k/H$, the claim follows from
+$2k+2-B_2=L+B_{34}$. If $L<v^4 k/H$, bound the untraversed
+marks by Lemma~\ref{pairs} with $k$ replaced by
+$\lceil v^4 k/H\rceil\ge k/H^5$. Their count is
+$O(v^4 k/(H\lambda))$, so $U\ge v k/(2\lambda)$.
+
+Take $\eta=\alpha v$, $A=1/(\alpha v)$ and
+$\epsilon=\alpha^3 v^3$ with a fixed sufficiently small
+$\alpha>0$. Since $v\ge H^{-1}$ these parameters are
+admissible for large $k$. In Theorem~\ref{trade} the terms
+other than the one involving $B_{34}$ contribute
+$O(1+\alpha v k/\lambda)$, using $B_2\le2k+2$.
+Hence $B_{34}\gg v^4 k/H$. Both cases give the claim.
+\end{proof}
+
+\heading{5. A restriction for most roots}
+\begin{theorem}\label{most}
+There are constants $c>0$ and $\nu>0$ such that, for all
+but $O(K^{1-\nu})$ roots $K\le k\le2K$, a fit requires
+\[
+ B_2\le 2k-c\,k/H .
+\]
+\end{theorem}
+\begin{proof}
+Let $C$ be the Landau--Ramanujan constant. For a fixed
+small $\delta>0$, outside $O_\delta(K^{1-\nu})$ roots,
+simultaneously for $x=a,b$ and $0\le h\le4k+2$,
+\[
+ M((x,x+h])=\frac{C h}{\sqrt{2\log k}}+
+                   O(\delta k/\lambda).
+ \tag{1}
+\]
+Here the implied constant is absolute. We explain the transfer
+from general interval origins to these particular roots.
+
+On finitely many dyadic ranges $X\le t\le2X$ covering
+$K^2\le t\le18K^2$, use Matom\"aki and Radziwi\l\l{}
+\cite[Theorem 1.4, with $\mathbb Q(i)$]{MR}. For any fixed
+length $h_1\asymp_\delta K$ the count from $t$ to $t+h_1$
+has density within $O(\delta/\sqrt{\log X})$ of
+$C/\sqrt{\log X}$, outside $O_\delta(K^{2-\nu})$
+integer origins. Indeed the normalized length is
+$\asymp_\delta K/\sqrt{\log K}$, and the theorem gives a
+power saving for fixed tolerance. The main density follows
+from Mertens' theorem in progressions and Landau's asymptotic
+(or by averaging the conclusion).
+
+Take the union of exceptional sets for lengths that are
+positive multiples of $\lceil\delta K\rceil$ up to $10K$.
+For either family of origins $x$, the intervals
+$[x,x+\lceil\delta K\rceil]$ are disjoint across $k$.
+Thus outside $O_\delta(K^{1-\nu})$ roots there is an
+origin $t$ in each such interval good for all grid lengths.
+Use the nearest grid length, allowing zero. Changing either
+endpoint by $O(\delta K)$ costs $O(\delta K/\lambda)$
+marks by Lemma~\ref{pairs} with $k$ replaced by
+$\lceil\delta K\rceil$. Replacing $\log X$ by $2\log k$
+changes it by $O(1)$. This proves (1).
+
+If $B_2< k$, the conclusion holds. Otherwise (1) gives
+$U=C(T-2k)/\sqrt{2\log k}+O(\delta k/\lambda)\gg k/\lambda$
+for small fixed $\delta$. By Theorem~\ref{trade} we have
+$B_{34}\gg k/H$. The fit gives $B_2+B_{34}\le2k+2$.
+\end{proof}
+
+\heading{6. What if there are very few unused marks?}
+The next restriction is uniform in $k$. Define
+$\Lambda=4^{\lfloor\log_4\lambda\rfloor}$, and let
+\[
+ \mu_k=\frac{\lambda}{k}\sum_{s\in I\cap\sums}\delta_{e_s/\Lambda}
+\]
+be a finite measure, where $\delta_z$ denotes a unit mass
+at $z$. It is not normalized to have mass one.
+
+\begin{theorem}\label{limits}
+Suppose a sequence of fitting roots $k\to\infty$ has
+$B_{34}=o(k/H)$. Then $U=o(k/\lambda)$. The measures
+$\mu_k$ have uniformly bounded mass, are tight, and every
+weak limit $\mu$ along this sequence satisfies
+\[
+ \mu\big([0,\infty)\setminus4^{-j}\Z\big)\ll 4^{-j}
+ \qquad(j\ge1).
+\]
+In particular $\mu$ gives full mass to nonnegative dyadic
+rationals.
+\end{theorem}
+\begin{proof}
+The assertion on $U$ follows from Theorem~\ref{trade}.
+Bounded mass follows from Lemma~\ref{pairs}, and bounded
+first moments from $B_2\le2k+2$ and $\lambda/\Lambda<4$.
+
+Fix $j\ge1$, put $Q=\Lambda/4^j$, and take $k$ large so
+$Q\ge4$. Discard input marks $s$ within $4Q+1$ of either
+endpoint of $I$ or of another mark. Pairs cost
+$O(kQ/\lambda^2)$ by Lemma~\ref{pairs}, with an absolute
+constant, and the endpoints cost $O(Q)$.
+Consider the two segments $[s-4Q,s-1]$ and $[s,s+4Q]$.
+Over all remaining marks these segments have bounded overlap.
+Their internal steps all serve labels $3$ and $4$.
+Except for $o_j(k/\lambda)$ marks, the combined span of
+the two offset intervals, meaning the sum of their two
+diameters, is at most $Q/(10H)$, by the bound on $B_{34}$.
+Lemma~\ref{cap} then forces a multiple of $Q$ in each
+interval. Hence
+\[
+ \dist(e_s,Q\Z)=\dist(D(s)-D(s-1),Q\Z)\le Q/(10H).
+\]
+For each fixed $\xi>0$ the limiting measure of the open set
+at distance greater than $\xi$ from $4^{-j}\Z$ is
+$O(4^{-j})$ by the open-set inequality for weak convergence.
+Let $\xi$ decrease to zero. Then let $j$ grow and use that
+the grids are nested.
+\end{proof}
+
+\heading{7. Sufficient conditions for a disproof}
+Here $B_2$ is defined by the greedy procedure on the whole
+input interval $I$ even when the block fails to fit.
+Write $I_-=(k^2,k^2+k]$.
+
+\begin{corollary}\label{condition}
+Suppose the following two estimates hold for the actual labels.
+\begin{align}
+ &\liminf_{k\to\infty} H(B_2/(2k)-1)\ge0, \tag{2}\\
+ &\liminf_{k\to\infty}\frac{\lambda}{k}
+        \big[M(J\setminus4\Z)-M(I_-)\big]>0 .\tag{3}
+\end{align}
+Then the conjecture is false. In place of (3) one can assume
+that along no sequence of fitting roots tending to infinity
+does $\mu_k$ converge to a measure giving full mass to the
+nonnegative dyadic rationals.
+Alternatively, in place of both (2) and (3), it suffices that
+\[
+ \liminf_{k\to\infty}\big[H(B_2/(2k)-1)+h u^4\big]>0
+ \quad\text{for each fixed }h>0. \tag{4}
+\]
+\end{corollary}
+\begin{proof}
+If infinitely many blocks fit, (2) forces $B_{34}=o(k/H)$
+and $4k+2-T=o(k/H)$ along those blocks. Theorem~\ref{limits}
+gives $U=o(k/\lambda)$ and, by tightness and bounded mass,
+a subsequence with the indicated weak limit.
+The untraversed part of $J$ has $o(k/\lambda)$ marks by
+Lemma~\ref{pairs} applied with $k$ replaced by
+$\lceil k/H\rceil$. Hence $M(J)-M(I)=o(k/\lambda)$.
+The multiples of four in $J$ are exactly $4s$ for
+$s\in I\setminus I_-$. Since $4s\in\sums$ if and only
+if $s\in\sums$, we get
+$M(J)-M(I)=M(J\setminus4\Z)-M(I_-)$, contradicting (3).
+Under (4), take $h=c_0$ and use Corollary~\ref{whole}
+directly to exclude infinitely many fits.
+
+Thus no block fits beyond some threshold $K$. At square
+inputs the outputs are squares and their roots increase
+by at least one. Choose $m\ge K+2$. Then
+$\sqrt{S_m(K^2)}\ge m+K-1\ge2K+1$.
+If $\sqrt{S_m(k^2)}\ge2k+1$, failure to fit implies
+$\sqrt{S_m((k+1)^2)}\ge2k+3$.
+By induction all these square outputs are strictly above
+$4k^2$. The criterion $c(4n)=c(n)$ follows from scaling,
+reduction modulo four for representations by at most three
+squares, and Lagrange's theorem. It gives $S_2(n)\le4n$
+by induction. Thus $S_m$ cannot eventually meet $S_2$.
+\end{proof}
+
+Estimate (2) concerns waiting times at adaptive positions.
+Estimate (3) involves only fixed intervals, and follows for
+all but a power-saving exceptional set of roots from (1).
+We do not establish (2) or exclude the exceptional roots
+in (3). Bounds valid outside such a set still allow infinitely
+many fits.
+
+\heading{8. One estimate that would suffice at every root}
+The unproved comparison of two interval counts can be absorbed
+into a single test on the frequency of a successful search.
+Put
+\[
+ p_I=\frac{M(I)}{2k},\qquad p_J=\frac{M(J)}{4k+2},
+ \qquad p_* = \frac{M(I)}{M(I)+B_2}.
+\]
+Here $p_*$ is the fraction of positions at which a search for
+label $2$ succeeds, counting only positions inspected while
+that label is being requested. It is defined even when the
+search goes past $J$. Fix any $1<b_0<2$.
+
+\begin{corollary}
+There is a $c>0$ depending only on $b_0$ such that every
+sufficiently large fitting root satisfies
+\[
+ \frac{p_*}{\min(p_I,b_0 p_J)} \ \ge\ 1+\frac{c}{H}.
+\]
+Consequently an upper bound $1+o(1/H)$ for this ratio as
+$k\to\infty$ would disprove the conjecture.
+\end{corollary}
+\begin{proof}
+We need $M(I)\gg k/\lambda$ for every large $k$.
+Here are the details. Take Gaussian integers of norm in $I$.
+For each $p\equiv1\bmod4$ below $z=k^{1/(4s)}$, forbid
+divisibility by one of the two Gaussian primes over $p$.
+For a squarefree product $q$ of such primes the simultaneous
+divisibility count is the lattice point count with norm in
+$(k^2/q,(k^2+2k)/q]$, by division by the product of the
+chosen Gaussian primes. The classical circle bound
+\cite{circle} gives
+\[
+ 2\pi k/q+O(1+k^{2/3}q^{-1/3}).
+\]
+The errors summed through $k^{1/4}$ are $O(k^{5/6})$.
+The lower fundamental lemma \cite{tao} with $s$ sufficiently
+large and Mertens' estimate give $\gg k/\lambda$ survivors.
+By unique factorization each norm occurs only $O_s(1)$ times.
+Indeed at split primes below $z$ one conjugate alone is allowed,
+and above or at $z$ the sum of the prime exponents of the norm
+is at most $\log((k+1)^2)/\log z=O(s)$. The choices there
+number at most two to this power. At ramified and inert primes
+the exponents are determined, and there are four units.
+
+Fix $1<r<2/b_0$. If $M(J)\ge r M(I)$, then $u\gg_r1$.
+Corollary~\ref{whole} gives $B_2/(2k)\le1-c_1/H$.
+Since $p_I=O(1/\lambda)=o(1/H)$, this proves the bound
+using $p_*/p_I=1/(p_I+B_2/(2k))$.
+Otherwise $b_0 p_J<(b_0 r/2)p_I$. The fit alone gives
+$B_2\le2k+2$ and so $p_*/p_I\ge1-o(1)$.
+Now $p_*/(b_0p_J)$ exceeds one by a fixed amount.
+\end{proof}
+
+This test has no exceptional set. Its proposed upper bound
+remains open, because previous label matches determine which
+target positions are inspected during searches for label $2$.
+
+{\raggedright\textbf{Numerical check.}
+Here $D=p_*/\min(p_I,1.9 p_J)$. The entries are rounded
+from the output of \texttt{A159629-waits.py}.\par}
+\[
+\begin{array}{lrrrrr}
+ k&10^2&10^3&10^4&10^5&10^6\\\hline
+ D&1.176&1.135&1.116&1.096&1.093\\
+ (D-1)H&0.270&0.261&0.257&0.235&0.244
+\end{array}
+\]
+None of these blocks fits. Although $D$ decreases in this sample,
+the scaled excess in the second row stays appreciably positive.
+These data alone give little reason to expect the required rate.
+
+\begin{thebibliography}{9}\small
+\bibitem{circle} E.~Waxman and N.~Yesha,
+\href{https://doi.org/10.1007/s00605-024-01983-x}
+{On the number of lattice points in thin sectors},
+introduction, for the classical circle bound.
+\bibitem{tao} T.~Tao,
+\href{https://terrytao.wordpress.com/2015/01/21/254a-notes-4-some-sieve-theory/}
+{Some sieve theory}, 254A, Notes 4, Lemma 17 and Corollary 19.
+\bibitem{MR} K.~Matom\"aki and M.~Radziwi\l\l,
+\href{https://arxiv.org/abs/2007.04290}
+{Multiplicative functions in short intervals II}, Theorem 1.4.
+\end{thebibliography}
+\end{document}

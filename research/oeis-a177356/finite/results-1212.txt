@@ -1,0 +1,14 @@
+All bases, arbitrary natural seeds, offsets 1 <= n <= 1000000: every trajectory reaches zero.
+Checked 999999 bases with 2 <= b <= 1000000 and 12970034 aligned positive candidates.
+For b > N, every trajectory reaches zero when the modulus first equals b.
+At each b <= N the first tested absolute modulus is (N // b + 1) * b.
+Crucial tails (b, aligned modulus, aligned seed, first zero modulus): [(549607, 1099214, 549607, 160921631958), (551297, 1102594, 551297, 113409511058)].
+Latest first zero among the tested aligned candidates: 160921631958 (base 549607).
+all-1000000-1212.txt SHA-256 4386086d7cfd3c2744aa6d11c1ca228130e6391e1b9809bf905ea41a45c419b5
+
+Base 2, arbitrary natural seeds, offsets 1 <= n <= 1073741823: all zero by absolute modulus 39554086678.
+At modulus 8000000000, the complete image from aligned row 1073741824 has exactly one positive state.
+Seed 79691776 at row 1073741824 reaches this state 5339861912; its independent replay matches every recorded tail checkpoint.
+An original witness is b=2, n=1073741823, z0=39845888.
+
+All finite trajectories above were computed using exact integer remainders. A177356Finite.of_aligned_levels in Lean certifies the coverage argument.

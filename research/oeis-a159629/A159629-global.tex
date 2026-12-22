@@ -1,0 +1,204 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor}
+\definecolor{ink}{HTML}{144E65}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={OEIS A159629. An explicit lower bound on growth}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\heading}[1]{\section*{\color{ink}#1}}
+\newcommand{\N}{\mathbb N}
+\setlength{\parskip}{3pt}
+\raggedbottom
+\begin{document}
+\noindent{\small\bfseries\color{ink} OEIS A159629 \hfill PARTIAL RESULT}
+\par\medskip
+\noindent{\LARGE\bfseries An explicit lower bound on growth}
+
+Let $c(n)$ be the smallest number of squares needed to sum to $n$.
+In \href{https://oeis.org/A159629}{OEIS A159629}, $S_m(1)=m^2$ and
+$S_m(n+1)$ is the smallest integer $j>S_m(n)$ with $c(j)=c(n+1)$.
+The conjecture asks whether $S_m$ eventually agrees with $S_2$ for
+every $m>2$.
+
+\begin{theorem}
+Let $F$ be a strictly increasing map of positive integers to positive
+integers such that $c(F(n))=c(n)$ for all $n$. If $F$ is not the identity,
+then
+\[
+ \liminf_{n\to\infty} \frac{(F(n)-n)\log\log n}{n}\ \ge\ \log 4 .
+\]
+In particular this holds for every $S_m$ with $m\ge2$.
+\end{theorem}
+
+All unmarked logarithms are natural. The result bounds the distance
+from the identity. It leaves the distance between $S_m$ and $S_2$
+unresolved. This proof is in ordinary mathematics and has not been
+formalized in Lean.
+
+The offset $d(n)=F(n)-n$ is nondecreasing. We use divisibility by $4$
+to bound the length of each run of constant offset. We then use
+divisibility by $3$ to discard most of the long runs. The second step
+relies on the distribution of sums of two squares in short intervals.
+
+\heading{1. Three squares limit the length of a run}
+
+\begin{lemma}\label{length}
+Suppose $d=4^u v>0$, $4\nmid v$, and $c(n)=c(n+d)$ on $r$ consecutive
+positive integers. Then
+\[
+ r < \begin{cases}
+  4^u & v\text{ odd},\ u\ge1,\\
+  6\cdot 4^u & v\equiv 2\bmod4,\\
+  8 & v\text{ odd},\ u=0.
+ \end{cases}
+\]
+\end{lemma}
+\begin{proof}
+By Legendre's and Lagrange's theorems, $c(n)=4$ exactly for numbers
+of the form $4^j(8t+7)$ with $j,t\ge0$.
+
+If $v$ is odd and $u\ge1$, take $n=4^{u-1}(4t+3)$.
+After division by $4^{u-1}$, adding $d$ interchanges the residues
+$3$ and $7$ modulo $8$. Thus exactly one term has label $4$.
+These mismatches occur every $4^u$ places.
+
+If $v\equiv2\bmod4$, take $n=4^u t$ with $t\equiv7$ or
+$7-v\bmod8$. Exactly one label is $4$. The gaps between these
+positions alternate between $2\cdot4^u$ and $6\cdot4^u$.
+
+If $u=0$ and $v$ is odd, one of $7+v$ and $7-v$ is $2$ modulo $4$.
+Accordingly take $n$ or $n+d$ to be $7$ modulo $8$.
+\end{proof}
+
+\newpage
+\heading{2. Short intervals and divisibility by 3}
+
+Fix $0<\eta<1$ and $\varepsilon>0$. For a large integer $X$ put
+\[
+ L=\lceil(\log X)^{1/2+\varepsilon}\rceil,\qquad
+ A=\lceil 2\log_9\log X\rceil,\qquad D=K/\sqrt{\log X},
+\]
+where $K$ is the Landau--Ramanujan constant. Write $g(n)$ for the
+indicator of sums of two squares, including squares. On positive
+integers $g(n)=1$ precisely when $c(n)\le2$. By the two-square theorem
+$g$ is multiplicative, $g(9n)=g(n)$, and $g(n)=0$ whenever the
+exponent of $3$ in $n$ is odd.
+
+\begin{lemma}\label{typical}
+Apart from $o(X)$ integers $x\in[\eta X/2,2X]$, the following
+conditions hold simultaneously for every $0\le b\le A$ and
+$h\in\{L,9L\}$. In the interval
+$(\lfloor x/9^b\rfloor,\lfloor x/9^b\rfloor+h]$ the count of
+$g=1$ lies between $Dh/2$ and $2Dh$. Each of the residues $1,2$
+modulo $3$ contributes at least $Dh/3$ to this count.
+\end{lemma}
+\begin{proof}
+Let $\chi_0,\chi$ be the principal and nonprincipal characters
+modulo $3$. Use Matom\"aki and Radziwi\l\l{} \cite[Theorem 1.9]{MR}
+for $f=g,g\chi_0,g\chi$ on dyadic intervals $[Y,2Y]$ with
+$\eta X/(4\cdot9^A)\le Y\le 2X$. These functions are multiplicative
+and real, with $|f|\le1$. At primes their absolute values are $1$
+for $2$ and for $p\equiv1\bmod4$, and $0$ otherwise. By the prime
+number theorem in progressions for fixed modulus and partial summation,
+\[
+ \sum_{w<p\le z}\frac{|f(p)|}{p}
+ =\tfrac12\sum_{w<p\le z}\frac1p+O(1/\log w)
+ \qquad (2\le w\le z).
+\]
+This verifies nonvanishing with parameter $\alpha=1/2$. The same
+prime estimates give
+\[
+ H(f;Y)=\prod_{p\le Y}\Big(1+\frac{(1-|f(p)|)^2}{p}\Big)
+ \asymp\sqrt{\log Y},\qquad
+ \prod_{p\le Y}\Big(1+\frac{|f(p)|-1}{p}\Big)\asymp D .
+\]
+Uniformly here $\log Y\sim\log X$. Thus $h_0=h/H(f;Y)\asymp
+(\log X)^\varepsilon$ lies in $[2,Y^{1/16}]$ for large $X$.
+Fix $\theta=1/16$ and an admissible $\rho>0$ in that theorem.
+Given any fixed $\tau>0$, choose its parameter $\delta>0$
+sufficiently small. The real-valued case gives
+\[
+ \left|\frac1h\sum_{y<n\le y+h} f(n)-
+        \frac1Y\sum_{Y<n\le2Y} f(n)\right|\le \tau D
+\]
+outside $O(Y(\log X)^{-\gamma})$ integer starts $y\in[Y,2Y]$,
+for some $\gamma>0$ independent of $Y$. Indeed the error factor is
+$\delta+o(1)$, and the exceptional proportion is bounded by
+negative powers of $h_0$ and $Y$.
+
+Landau's and Prachar's asymptotics \cite[\S1A]{G} give dyadic
+means $(1+o(1))D$ for $g$ and $(4/9+o(1))D$ for each residue
+indicator $g(\chi_0\pm\chi)/2$. Take $\tau=1/20$.
+For each $b$, the range of $\lfloor x/9^b\rfloor$ requires
+$O_\eta(1)$ dyadic intervals with $Y\asymp_\eta X/9^b$.
+Each exceptional $y$ lifts to at most $9^b$ integers $x$.
+Summing over $b$ costs $O_\eta(X\log\log X/(\log X)^\gamma)=o(X)$.
+\end{proof}
+
+\newpage
+\heading{3. Counting the runs}
+
+\begin{proof}[Proof of Theorem 1]
+Set $B=F(X)-X$. We can assume $B\le X$, since larger values
+already satisfy the bound. On $[\eta X,X]$ the offset is positive
+for large $X$ and at most $B$. Each $d$ occurs in at most one run.
+
+First take a run with $9^b\mid d$, $9^{b+1}\nmid d$, and $b<A$.
+Put $W=9^{b+1}L$. If $(x,x+W]$ lies in the run, one of $x$ and $x+d$
+must be exceptional in Lemma~\ref{typical}. Indeed, suppose both
+are typical. If $3\mid d/9^b$, there is some $n=9^{b+1}t$ in this
+window with $g(t)=1$, by the lemma at $b+1$. But $n+d$ has odd
+exponent of $3$. If $3\nmid d/9^b$, there are at least $3DL$ values
+$n=9^b t$ there with $g(t)=1$ and $t\equiv-d/9^b\bmod3$, by the
+lemma with $h=9L$. Their images must be divisible by $9^{b+1}$
+because they are divisible by $3\cdot9^b$ and have $g=1$.
+At $x+d$ there are at most $2DL$ such images, a contradiction.
+Here division of a window by $9^b$ or $9^{b+1}$ gives exactly
+the integer intervals of the lemma.
+
+A run of length $r\ge2W$ contains at least $r/2$ such windows.
+All starts $x$ are distinct, and so are their translates
+$x+d=F(x+1)-1$. Hence all these runs together occupy $o(X)$ places.
+
+For the remaining runs with this $b$, write $R_b=2\cdot9^{b+1}L$
+and $w_b=8/9^{b+1}$. For $d=4^u v$ with $4\nmid v$,
+the counts of possible offsets in $[1,B]$ with odd $v$ and
+with $v\equiv2\bmod4$ are respectively
+\[
+ \frac{B w_b}{2\cdot4^u}+O(1),\qquad
+ \frac{B w_b}{4\cdot4^u}+O(1).
+\]
+This follows by counting multiples and subtracting those divisible
+by $9^{b+1}$. For $1\le u\le\log_4 R_b$, Lemma~\ref{length}
+bounds total length per $u$ by $2 B w_b+O(4^u)$.
+The $u=0$ runs contribute $O(Bw_b+1)$. All larger $u$ together
+contribute $O(Bw_b)$, since their offsets are multiples of
+$9^b4^{1+\lfloor\log_4 R_b\rfloor}$ and each length is at most $R_b$.
+Summing over $b<A$ gives at most
+\[
+ 2B\log_4 L+O(B+9^A L),
+\]
+using $\sum_{b\ge0}w_b=1$ and $\sum_{b\ge0}b w_b<\infty$.
+
+Finally, offsets divisible by $9^A$ contribute $o(X)$. For each
+$0\le u\le\log_4 B$ there are at most $B/(9^A4^u)$ such offsets
+divisible by $4^u$, and for exact exponent $u$ each length is
+at most $8\cdot4^u$. The total is $O(B\log X/9^A)$.
+
+Since $9^A L=o(X)$, adding the bounds gives
+$(1-\eta)X\le B(2\log_4 L+O(1))+o(X)$.
+Letting $\eta,\varepsilon$ tend to zero proves the claim.
+The recursive minima defining $S_m$ exist because $c(4n)=c(n)$,
+as follows from the square, two-square and three-square criteria.
+The increasing sequences $S_m$ therefore satisfy the hypotheses.
+\end{proof}
+
+\begin{thebibliography}{9}\small
+\bibitem{MR} K.~Matom\"aki and M.~Radziwi\l\l,
+\href{https://arxiv.org/abs/2007.04290}{Multiplicative functions in short intervals II}.
+\bibitem{G} O.~Gorodetsky,
+\href{https://arxiv.org/abs/2111.12662}{Sums of two squares are strongly biased towards quadratic residues}.
+\end{thebibliography}
+\end{document}

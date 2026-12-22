@@ -1,0 +1,98 @@
+scan N=20000000  sieve_primes=1270606  sieve_time=0.089s
+scan_time=0.359s total=0.448s
+gap counts: gap2=2085566 gap4=1844582 gap6=16069812 no_witness=40
+no_witness set (40): 1 2 3 4 6 16 19 31 34 44 64 76 79 86 124 139 181 229 259 269 274 314 391 404 484 499 604 619 691 709 859 1054 1129 1399 1469 1559 1574 2729 4006 5804
+listed-with-witness (must be empty) (0):
+no_witness NOT in listed (0):
+listed n<=N that DID have a witness (0):
+cost: n_with>1000_primes=415071 (2.0754%)  n_with>1000_oddvalues=2738926 (13.6946%)
+cost: n_with>10000_primes=0  n_with>10000_oddvalues=31118
+max primes examined: 9080 at n=7296274 (last p=94117)
+max odd values examined: 47058 at n=7296274 (last p=94117)
+max p at witness discovery: 94117 at n=7296274
+max final p over all n: 94117 at n=7296274
+top-10 worst by primes examined (cnt, n, lastp):
+  9080  n=7296274  p=94117
+  8954  n=6251306  p=92699
+  8145  n=2293219  p=83437
+  8113  n=13133014  p=83077
+  8071  n=12265444  p=82567
+  7936  n=15928499  p=81077
+  7800  n=16763704  p=79627
+  7760  n=16570259  p=79187
+  7677  n=15887831  p=78179
+  7618  n=18542621  p=77549
+hist primes examined (log2 bins, nonzero):
+  2^0: 4
+  2^1: 589737
+  2^2: 1820284
+  2^3: 2261193
+  2^4: 2868764
+  2^5: 3121721
+  2^6: 3101881
+  2^7: 2874684
+  2^8: 1906334
+  2^9: 1059997
+  2^10: 346091
+  2^11: 47922
+  2^12: 1386
+  2^13: 2
+hist odd values examined (log2 bins, nonzero):
+  2^0: 4
+  2^1: 589737
+  2^2: 960122
+  2^3: 1695112
+  2^4: 1799363
+  2^5: 2423257
+  2^6: 2362041
+  2^7: 2693177
+  2^8: 2437085
+  2^9: 2366853
+  2^10: 1420950
+  2^11: 862088
+  2^12: 325427
+  2^13: 61295
+  2^14: 3444
+  2^15: 45
+exact verification of no_witness set:
+  n=1 exact_a=0 (listed)
+  n=2 exact_a=0 (listed)
+  n=3 exact_a=0 (listed)
+  n=4 exact_a=0 (listed)
+  n=6 exact_a=0 (listed)
+  n=16 exact_a=10 (listed)
+  n=19 exact_a=12 (listed)
+  n=31 exact_a=12 (listed)
+  n=34 exact_a=24 (listed)
+  n=44 exact_a=12 (listed)
+  n=64 exact_a=12 (listed)
+  n=76 exact_a=10 (listed)
+  n=79 exact_a=12 (listed)
+  n=86 exact_a=12 (listed)
+  n=124 exact_a=12 (listed)
+  n=139 exact_a=12 (listed)
+  n=181 exact_a=10 (listed)
+  n=229 exact_a=18 (listed)
+  n=259 exact_a=12 (listed)
+  n=269 exact_a=12 (listed)
+  n=274 exact_a=12 (listed)
+  n=314 exact_a=12 (listed)
+  n=391 exact_a=12 (listed)
+  n=404 exact_a=12 (listed)
+  n=484 exact_a=12 (listed)
+  n=499 exact_a=12 (listed)
+  n=604 exact_a=12 (listed)
+  n=619 exact_a=12 (listed)
+  n=691 exact_a=12 (listed)
+  n=709 exact_a=12 (listed)
+  n=859 exact_a=12 (listed)
+  n=1054 exact_a=12 (listed)
+  n=1129 exact_a=12 (listed)
+  n=1399 exact_a=12 (listed)
+  n=1469 exact_a=12 (listed)
+  n=1559 exact_a=12 (listed)
+  n=1574 exact_a=12 (listed)
+  n=2729 exact_a=12 (listed)
+  n=4006 exact_a=12 (listed)
+  n=5804 exact_a=12 (listed)
+scan-vs-bfile n<=10000: existence/ineq ok=10000 fail=0 ; first-witness-gap equals true a(n) for 7720 of 9960 witness n

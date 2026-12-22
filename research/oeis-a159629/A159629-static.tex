@@ -1,0 +1,407 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor}
+\definecolor{ink}{HTML}{144E65}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={A local pattern criterion for OEIS A159629}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\heading}[1]{\section*{\color{ink}#1}}
+\newcommand{\Sset}{\mathcal S}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\setlength{\parskip}{3pt}
+\raggedbottom
+\begin{document}
+\noindent{\small\bfseries\color{ink} OEIS A159629 \hfill CONDITIONAL RESULT}
+\par\medskip
+\noindent{\LARGE\bfseries A local pattern criterion for separating\\
+the square-seeded sequences}
+\par\medskip
+
+Let $c(n)$ be the smallest number of integer squares summing to $n$.
+Put $S_m(1)=m^2$ and let $S_m(n)$, for $n>1$, be the smallest integer
+greater than $S_m(n-1)$ with label $c(n)$.
+\href{https://oeis.org/A159629}{Shevelev's conjecture} says that
+$S_m$ eventually agrees with $S_2$ for every $m>2$.
+
+We give one sufficient condition for a disproof. It concerns short
+patterns of sums of two squares near $k^2$ and $(2k+1)^2$.
+It allows exceptional patterns and ignores the order in which
+different pairs of patterns occur. It also avoids pairs near the
+exact scaling $y=4x$.
+
+\textbf{What is proved.} The criterion implies that every sufficiently
+large seed stays separated from the base sequence at all sufficiently
+late square inputs. We also prove that the criterion holds almost
+surely for a random replacement of the set of sums of two squares.
+The replacement respects doubling and arbitrary square multipliers,
+as well as the norm restrictions at any fixed finite set of primes.
+
+\textbf{What remains open.} We do not prove the criterion for the
+actual set of sums of two squares. The random model uses independence
+that has no established analogue here. Neither theorem below
+settles the OEIS conjecture. The arguments are in ordinary mathematics
+and have not been formalized in Lean.
+
+\heading{1. A test on two short patterns}
+Mark the members of $\Sset=\{x^2+y^2:x,y\in\mathbb Z\}$.
+Write $I_k=[k^2+1,k^2+2k]$ and $J_k=I_{2k+1}$.
+Intervals of integers are understood throughout. Use the following
+parameters for large $k$, with natural logarithms.
+\[
+ H=\log\log k,\quad \delta=H^{-2},\quad
+ R=\lceil\sqrt{2\log k}\,H^8\rceil,\quad T=\lfloor(2+\delta)R\rfloor,
+ \quad L=\lceil\log k\rceil,\quad B=LR.
+\]
+
+For a positive integer $d$ let
+$v_4(d)=\max\{u:4^u\mid d\}$ and $C(d)=8\cdot4^{v_4(d)}-1$.
+This bounds the length of a constant-offset run in any increasing
+match that preserves the labels. Indeed, Legendre's and Lagrange's
+theorems say that precisely the numbers $4^u(8b+7)$ have label $4$.
+Write $d=4^u v$ with $4\nmid v$. If $4\nmid7+v$, then
+$n\equiv7\cdot4^u\bmod 8\cdot4^u$ forces a mismatch at $n,n+d$.
+Otherwise $4\nmid7-v$, and the class $n+d\equiv7\cdot4^u\bmod
+8\cdot4^u$ forces a mismatch. This proves the bound.
+
+Compare an input tile $[a,a+R)$ and an output window $[b,b+T)$
+with $b>a$. If either contains more than $\lceil H^{10}\rceil$
+marks, count the test as a success without further inspection.
+Otherwise, list the input marks $s_1<\dots<s_M$.
+Count a success if there exist output marks $t_1<\dots<t_M$ such
+that, with $d_0=b-a$ and $d_i=t_i-s_i$,
+\begin{align}
+ d_0\le d_1\le\dots\le d_M &\le d_0+T-R,\label{order}\\
+ \sum_{d=d_{i-1}}^{d_i}C(d)&\ge s_i-s_{i-1}+1
+                  \qquad(2\le i\le M).\label{cap}
+\end{align}
+An empty input list passes. Only the relative mark positions and
+$b-a$ modulo $4^{\lceil\log_4 R\rceil}$ matter, since each
+$C(d)$ can be capped at $R$. Thus each test can stop after reading
+at most $\lceil H^{10}\rceil+1$ marks on either side.
+
+\begin{lemma}\label{tile}
+Suppose $f$ preserves the labels on $[a,a+R]$ and is strictly
+increasing. If $f(a)=b>a$ and $f(a+R)-f(a)\le T$, the test succeeds.
+\end{lemma}
+\begin{proof}
+Take $t_i=f(s_i)$. The offset $f(n)-n$ is nondecreasing, which
+gives \eqref{order}. On $[s_{i-1},s_i]$ each offset occurs
+in one run of length at most $C(d)$, giving \eqref{cap}.
+Marks are preserved because they are exactly labels $1,2$
+on the positive integers.
+\end{proof}
+
+\heading{2. An averaged sufficient condition}
+Call an integer exceptional if it is divisible by $r^2$ for
+some integer $r>(\log k)^4$. Ignore pairs of windows containing
+any exceptional integer on either side.
+
+\begin{lemma}\label{discard}
+In $I_k$ and in $J_k$ extended to the right by $T$ places, the
+total number of exceptional integers is $o(\delta k/R)$.
+\end{lemma}
+\begin{proof}
+Both intervals have length $O(k)$ and are at height $\asymp k^2$.
+Summing $O(k/r^2+1)$ for $(\log k)^4<r\le k^{2/3}$ gives
+$O(k/(\log k)^4+k^{2/3})$. For $r>k^{2/3}$ write $n=er^2$,
+so $e=O(k^{2/3})$. For each $e$ the possible $r$ form an interval
+of length $O(1/\sqrt e)$, giving another $O(k^{2/3})$ integers.
+\end{proof}
+
+Put $a_i=k^2+1+iB$ for $0\le i\le P=\lfloor(2k-1)/B\rfloor$.
+For $0\le i<P$ use the $L$ input tiles starting at
+$a_i+hR$, $0\le h<L$. For $b_0\in J_k$ with $b_0>4(a_i+B)$,
+allow output windows starting at any
+$b\in J_k\cap[b_0,b_0+3B]$. These windows may extend past $J_k$.
+Call this choice of $i,b_0$ a box.
+
+In a box count the largest possible collection of successful
+pairs using distinct input tiles and pairwise disjoint output
+windows, ignoring exceptional integers as above. No ordering
+constraint is imposed on the collection. Let $N_i$ be the
+maximum of this count over $b_0$, or zero if there is no box.
+
+\begin{theorem}\label{crit}
+If the actual sums of two squares satisfy
+\begin{equation}\label{hyp}
+ \limsup_{k\to\infty}\frac{R}{\delta k}
+              \sum_{i=0}^{P-1}N_i < \frac23 ,
+\end{equation}
+then Shevelev's conjecture is false.
+\end{theorem}
+\begin{proof}
+Suppose there is an increasing label-preserving match
+$f:I_k\to J_k$. Set $z_i=f(a_i)-4a_i$. Then
+$z_0\ge4k-2$ and $z_P\le4B+3$. Stop at the first $p$
+with $z_p\le6B$. Thus $z_0-z_p\ge4k-2-6B$.
+
+If $f(a_{i+1})-f(a_i)>3B$, the drop $z_i-z_{i+1}$
+is less than $B$. For all other $i<p$ take $b_0=f(a_i)$.
+This gives an allowed box since $z_i>6B$.
+Count a tile at $a=a_i+hR$ if $f(a+R)-f(a)\le T$.
+On a counted tile the drop in $f(n)-4n$ is at most $3R$.
+On every other tile it is less than $(2-\delta)R$.
+Writing $D$ for the total number counted,
+\[
+ 4k-2-6B\le (2-\delta)pB+(1+\delta)RD
+              \le(2-\delta)2k+(1+\delta)RD.
+\]
+Hence $D\ge(2-o(1))\delta k/R$.
+
+Choose one class of the global tile number $iL+h$ modulo three
+containing at least $D/3$ counted tiles. Their output windows
+starting at $f(a)$ are disjoint, since $T<3R$ and $f$ increases
+by at least one per step. Their input tiles are also disjoint.
+Ignoring exceptional integers loses $o(\delta k/R)$ pairs by
+Lemma~\ref{discard}. All retained pairs pass by Lemma~\ref{tile},
+so $\sum_i N_i\ge(2/3-o(1))\delta k/R$.
+Consequently \eqref{hyp} excludes the match for all large $k$.
+
+For completeness, $c(4n)=c(n)$ follows by scaling and reduction
+modulo four, since a representation of $4n$ by at most three squares
+uses only even roots. Arbitrary powers of four thus give candidates
+for every recursive minimum, and $S_2(n)\le4n$ by induction.
+Take $K$ beyond the exclusion threshold and $m\ge K+2$.
+Output roots at square inputs increase by at least one, giving
+$\sqrt{S_m(K^2)}\ge m+K-1\ge2K+1$. If
+$\sqrt{S_m(k^2)}\ge2k+1$, then $\sqrt{S_m((k+1)^2)}\ge2k+3$,
+since otherwise the intervening inputs would match inside $J_k$.
+Thus $S_m(k^2)>4k^2\ge S_2(k^2)$ for every $k\ge K$.
+\end{proof}
+
+\heading{3. A random model with exact scaling identities}
+We now replace the marks, keeping the same tests. Fix a finite set
+of odd primes, with split part $\mathcal P_+$ (primes $1\bmod4$)
+and inert part $\mathcal P_-$ (primes $3\bmod4$). Fix a constant
+$K_0>0$ controlling the density. Constants in the rest of this
+note may depend on these fixed choices.
+
+Write each $n\ge1$ uniquely as
+\[
+ n=h v r^2,\quad hv\ \text{squarefree},\qquad
+ h\mid 2\prod_{p\in\mathcal P_+}p,\qquad
+ \gcd\left(v,2\prod_{p\in\mathcal P_+}p\right)=1.
+\]
+Thus $r^2$ is the largest square divisor of $n$.
+Call $n$ eligible if $v\equiv1\bmod4$ and no $p\in\mathcal P_-$
+divides $v$. Put
+\[
+ \theta=\frac12\prod_{p\in\mathcal P_-}\frac p{p+1}.
+\]
+All eligible integers with $v=1$ are marked, and no ineligible
+integers are marked. For each remaining eligible $v$ independently,
+mark all its integers with probability
+\[
+ \min\left(1,\frac{K_0}{\theta\sqrt{\log(3+v)}}\right).
+\]
+These random choices are made once for the entire infinite word.
+
+Mark membership is unchanged by doubling, multiplication by any
+square or by a prime in $\mathcal P_+$. A prime in $\mathcal P_-$
+with odd exponent rules out membership. Give squares label $1$,
+other marks label $2$, the numbers $4^a(8b+7)$ label $4$ and
+everything else label $3$. There is no conflict, since the odd
+part of every eligible integer is $1\bmod4$. Multiplication by
+any square preserves the labels, including label $4$ because odd
+squares are $1\bmod8$.
+
+\begin{theorem}\label{model}
+Almost surely the model satisfies
+$\sum_{i<P}N_i=o(\delta k/R)$ as $k\to\infty$.
+Consequently the analogous eventual agreement fails almost surely
+for its labels.
+\end{theorem}
+
+We give the details since the exact doubling identity causes
+dependence between the two square intervals. A calculation assuming
+independence on the whole of both intervals would miss this issue.
+
+\begin{lemma}\label{elig}
+Uniformly over intervals of $l\ge1$ consecutive positive integers,
+the number of eligible integers is
+$\theta l+O((\log(2+l))^q)$, where $q=1+|\mathcal P_-|$.
+\end{lemma}
+\begin{proof}
+Eligibility requires the odd part to be $1\bmod4$ and every
+valuation at a prime of $\mathcal P_-$ to be even. For $2$ and
+these inert primes truncate each valuation before the first
+exponent $e$ with $p^e>l$. This loses at most one integer per
+prime. For each tuple of smaller valuations the surviving classes
+are one class modulo $2^{v_2(n)+2}$ and $p-1$ classes modulo
+$p^{v_p(n)+1}$ at each inert prime. The Chinese remainder theorem
+gives length times the product density with error $O(1)$ per tuple.
+There are $O((\log(2+l))^q)$ tuples. Summing the infinite local
+densities gives $1/2$ at $2$ and $p/(p+1)$ at an inert prime.
+Truncation changes the main term by $O(1)$.
+\end{proof}
+
+\begin{lemma}\label{indep}
+In any allowed box the nonexceptional integers in the input and
+output windows all have distinct $v$, counting each integer just
+once. At eligible ones the mark probabilities are uniformly
+\[
+ \frac{1+O(H/\log k)}{\theta\lambda},\qquad
+ \lambda=\sqrt{2\log k}/K_0.
+\]
+\end{lemma}
+\begin{proof}
+If $m,n$ have the same $v$, the denominator of $m/n$ in lowest
+terms is at most $hr^2\ll(\log k)^8$ using the factors of $n$.
+On the same side of the box the ratio is within $O(1/k)$ of $1$,
+and across the box, with $m$ on the output side, within $O(1/k)$
+of $4$. For large $k$ the ratio must equal that integer.
+Distinct integers cannot give $1$, and $m>4n$ by the box restriction.
+Finally $\log v=2\log k+O(H)$, so $v>1$ and the displayed
+probabilities follow.
+\end{proof}
+
+\heading{4. Probability of a single local success}
+\begin{lemma}\label{rare}
+For any fixed pair in any allowed box avoiding exceptional integers,
+the model success probability is at most $\exp(-cH^4)$ for some
+$c>0$ and all sufficiently large $k$.
+\end{lemma}
+\begin{proof}
+All choices of marks in the pair are independent by
+Lemma~\ref{indep}. By Lemmas~\ref{elig} and~\ref{indep} the
+expected number in the input tile is $(1+o(\delta))R/\lambda$.
+In the output window the expectation is $O(R/\lambda)$.
+Chernoff's inequalities for sums of independent indicators give,
+except with probability $O(\exp(-c_1 H^4))$,
+\[
+ (1-\delta)R/\lambda\le M\le(1+\delta)R/\lambda,
+\]
+and neither list exceeds $\lceil H^{10}\rceil$. Here
+$R/\lambda\asymp H^8$ and $\delta^2 R/\lambda\asymp H^4$.
+
+Also, except with probability $O(\exp(-c_2 H^8))$, there are
+$\gg R/\lambda$ indices $i\ge2$ with $g_i=s_i-s_{i-1}\ge\lambda$.
+To see this, divide the tile into disjoint triples of intervals of
+length $\lceil\lambda\rceil$, dropping a possible remainder.
+Each triple has probability bounded below by a positive constant
+of a mark in each end interval and none in the middle, by the
+eligibility estimate and independent trials of probability
+$\asymp1/\lambda$. Each such triple gives a different long gap.
+Apply Chernoff's inequality again.
+
+Fix an input pattern satisfying the count and gap bounds. For the
+ordinary test \eqref{order}--\eqref{cap}, adding output marks can
+only increase the chance of success. On every eligible output
+integer from $b$ onwards put independent marks with probability
+$p_*=(1+\delta^2)/(\theta\lambda)$. This dominates the original
+choices in the window by Lemma~\ref{indep}, for instance by
+coupling each eligible position with a uniform random number.
+The auxiliary process beyond the window is for this one test
+only. The probability of success by exceeding the list size cap
+in the original process has already been bounded.
+
+Construct the earliest possible output marks in the enlarged
+process. Put $D_0=b-a$, $A_1=0$. For $i\ge2$ take $A_i$
+minimal nonnegative with
+\[
+ \sum_{d=D_{i-1}}^{D_{i-1}+A_i}C(d)\ge g_i+1.
+\]
+At each step let $z_i=s_i+D_{i-1}+A_i$, let $t_i$ be the first
+mark at or after $z_i$, and put $E_i=t_i-z_i$, $D_i=t_i-s_i$.
+Almost surely each search terminates. In any successful list
+$d_i\ge D_i$ by induction, since extending the sum in \eqref{cap}
+to the left can only increase it. Hence success requires
+\begin{equation}\label{need}
+ \sum_{i=1}^M(A_i+E_i)\le T-R\le (1+\delta)R.
+\end{equation}
+
+\emph{The waits.} Each $z_i$ after the first is strictly beyond
+$t_{i-1}$ and determined by the previous search history.
+The numbers $U_i$ of eligible failures before each success are
+therefore independent with
+$\Prb(U_i=u)=(1-p_*)^u p_*$ for $u\ge0$.
+Except with probability $O(\exp(-c_3\delta^2 M))$,
+\[
+ \sum_i(U_i+1)\ge(1-\delta)M/p_* .
+\]
+Indeed the opposite requires at least $M$ successes in the
+first $\lfloor(1-\delta)M/p_*\rfloor$ independent trials,
+to which the binomial upper tail applies.
+If \eqref{need} holds, then every $E_i\le2R$, so
+Lemma~\ref{elig} gives $U_i\le\theta E_i+O(H^q)$.
+Since $H^q=o(\delta\lambda)$, the count and wait bounds imply
+\[
+ \sum_i E_i\ge (1-3\delta)R
+\]
+for all sufficiently large $k$.
+
+\emph{The mandatory advances.} Take $Q=4^j$ the largest
+power of four at most $\lambda/4$. Then
+$\lambda/16<Q\le\lambda/4$ and $j\asymp H$.
+For any long gap $g_i\ge\lambda$, if
+$D_{i-1}\bmod Q\in[Q/4,Q/2]$, then $A_i\gg\lambda/H$.
+Indeed, if the offset interval defining $A_i$ reaches a multiple
+of $Q$, then $A_i\ge Q/2$. Otherwise
+\[
+ C(d)=7+24\sum_{l=1}^{j-1}4^{l-1}\ind_{4^l\mid d}
+\]
+on the interval. Counting at most $1+A_i/4^l$ multiples of $4^l$
+gives $g_i+1\le 2Q-1+(6j+1)A_i$. This proves the claim.
+
+Conditional on the searches through step $i-2$, the probability
+that $D_{i-1}$ falls in the indicated residue range is bounded
+below by a positive constant for large $k$.
+Indeed $z_{i-1}$ is then fixed. Among the next $2Q$ integers
+starting there is a consecutive interval of length $Q/4$ in the
+desired residue range for $t_{i-1}-s_{i-1}$. This contains
+$\gg\theta Q$ eligible integers by Lemma~\ref{elig}. The
+probability that the first success is at any one of these is
+at least $p_*(1-p_*)^{2Q}$, giving a positive lower bound
+depending at most on the fixed model parameters.
+
+Consequently a positive fraction of the long gaps meet the
+residue condition except with probability $O(\exp(-c_4 H^8))$.
+For clarity, if the conditional lower bound is $\rho>0$ and
+$V$ counts successes of this condition on $u$ specified long
+gaps, successive conditioning gives
+$\mathbb E e^{-V}\le(1-\rho(1-e^{-1}))^u$.
+Thus $\Prb(V<\rho u/2)$ decays exponentially in $u$.
+It follows that $\sum_i A_i\gg R/H$, which exceeds $4\delta R$
+for large $k$. Together with the wait bound this contradicts
+\eqref{need}. Adding the exceptional probabilities proves
+Lemma~\ref{rare}.
+\end{proof}
+
+\heading{5. From local tests to simultaneous exclusion}
+\begin{proof}[Proof of Theorem~\ref{model}]
+For fixed $k$ there are $O(k^2)$ allowed boxes. Each box has
+at most $L(3B+1)$ pairs, with logarithm $O(H)$.
+In any specified collection of $t$ disjoint nonexceptional
+pairs as in Section~2, the success events are independent by
+Lemma~\ref{indep}. The auxiliary searches in Section~4 served
+only to bound the individual probabilities. Each actual test
+depends just on its two windows.
+
+Take $t=\lceil L/H^3\rceil$. By Lemma~\ref{rare} and a union
+bound, the probability that any box has such a collection
+of $t$ successes is at most
+\[
+ O(k^2)\big[L(3B+1)\exp(-cH^4)\big]^t
+ \le \exp(-c' H\log k)
+\]
+for sufficiently large $k$ and some $c'>0$. This is summable
+in $k$. By the first Borel--Cantelli lemma, almost surely
+$N_i<t$ for every $i$ for all sufficiently large $k$.
+Hence $\sum_i N_i\ll k/(RH^3)=o(\delta k/R)$.
+The proof of Theorem~\ref{crit} uses only the label-$4$ rule,
+the square locations, preservation of marks and $c(4n)=c(n)$,
+all of which hold in the model.
+\end{proof}
+
+For the deterministic marks, eligibility and scaling identities
+are necessary arithmetic constraints. They do not supply the
+independent trials used in Sections~4 and~5. In particular,
+an ordinary one-gap distribution would not control the maximum
+over possible output boxes in \eqref{hyp}. Establishing
+\eqref{hyp}, or finding another way to exclude the fits,
+remains the unresolved arithmetic step.
+\end{document}

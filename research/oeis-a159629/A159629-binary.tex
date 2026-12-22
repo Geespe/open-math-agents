@@ -1,0 +1,475 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor,booktabs}
+\definecolor{ink}{HTML}{144E65}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={The cost of matching Legendre's three-square exceptions}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\heading}[1]{\section*{\color{ink}#1}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sums}{\mathcal S}
+\newcommand{\bit}{e}
+\setlength{\parskip}{3pt}
+\raggedbottom
+\begin{document}
+\noindent{\small\bfseries\color{ink} OEIS A159629 \hfill PARTIAL RESULT}
+\par\medskip
+\noindent{\LARGE\bfseries The cost of matching Legendre's\\
+three-square exceptions}
+
+Let $c(n)$ denote the fewest squares summing to $n$.
+For $n\ge1$, the bit $\bit(n)=[c(n)=4]$ is one exactly when
+$n=4^a(8b+7)$ for nonnegative integers $a,b$.
+Suppose we want to read $h$ successive bits starting at $x$
+in order from the bits starting at $y$. We may skip positions
+in the second list. Write $B(x,y,h)$ for the minimum number skipped
+up to and including the last match.
+
+\begin{theorem}\label{binary}
+Put $t=\log_4 h$. As $h\to\infty$, both $B(1,2,h)$ and
+$\sup_{x,y\ge1}B(x,y,h)$ equal
+\[
+ \frac{13}{8}\frac{h}{t-\log_4 t+O(1)}.
+\]
+More generally, put $P=4^{\lfloor\log_4(h/\sqrt t)\rfloor}$.
+Uniformly when $[y-x,y-x+2h/t]$ contains no multiple of $P$,
+one has $B(x,y,h)\sim (13/8)h/t$.
+\end{theorem}
+
+\begin{theorem}\label{global}
+If $F$ is a strictly increasing map of the positive integers to
+themselves preserving $c$, and $F$ differs from the identity, then
+\[
+ \liminf_{n\to\infty}\frac{(F(n)-n)\log\log n}{n}
+ \ \ge\ \frac{13}{2}\log 4 .
+\]
+\end{theorem}
+
+The unmarked logarithms are natural. Theorem~\ref{binary}
+uses two finite calculations on arrays of integers, reproducible
+with \texttt{A159629-binary.py}. Theorem~\ref{global} also uses
+a short-interval result of Matom\"aki and Radziwi\l\l{}.
+These results have not been formalized in Lean.
+
+\heading{Relation to the conjecture}
+Start $S_m$ at $S_m(1)=m^2$ and take $S_m(n+1)$ to be the
+first integer above $S_m(n)$ with label $c(n+1)$.
+\href{https://oeis.org/A159629}{Shevelev's conjecture} says that
+for every $m>2$, eventually $S_m(n)=S_2(n)$.
+Theorem~\ref{global} applies to both walks. It gives no lower
+bound for their difference. Section~6 explains how the sharp
+binary cost could help separate them and which estimates remain open.
+
+\newpage
+\heading{1. Measuring progress by the offset}
+Extend $\bit$ to $\Z$ by the same formula with $b\in\Z$,
+so $\bit(0)=0$. For $d\ne0$ let
+\[
+ M_d(s)=\min\{z\ge s:\bit(z)\ne\bit(z+d)\}.
+\]
+It is nondecreasing in $s$. Writing $d=4^a v$ with $4\nmid v$,
+we have $M_d(s)-s<8\cdot4^a$.
+Indeed at least one of $7+v$ and $7-v$ is nonzero modulo four.
+Accordingly, taking $z$ or $z+d$ equal to $7\cdot4^a$
+modulo $8\cdot4^a$ gives a mismatch.
+
+When the input and target positions are $s,s+d$, greedy matching
+reads through $M_d(s)-1$. Skipping the mismatched target position
+then increases the offset by one. Thus a list of consecutive offsets
+acts by applying their maps $M_d$ in increasing order. This maximizes
+the progress with those offsets, by monotonicity. If the offset ever
+reaches zero, one can read all remaining input.
+
+Let $Q=4^u$, $u\ge0$. Write $G_{u,i}$ for the composition for offsets
+\[
+ 2iQ+1,\ldots,2(i+1)Q-1 \qquad (i\in\Z).
+\]
+Define
+\[
+ H_u(i,j)=\left\lceil G_{u,i}(jQ)/Q\right\rceil-j
+ \qquad(i,j\in\Z).
+\]
+We will prove the uniform estimate
+\begin{equation}\label{key}
+ H_u(i,j)=\frac{16}{13}u+O(1).
+\end{equation}
+
+\heading{2. The exact recurrence}
+For nonzero even $d$, a mismatch at offset $Qd$ is possible only
+at a multiple $Qr$ of $Q$. Indeed if $z=4^a v$, $4\nmid v$
+and $4^a<Q$, its reduced residue $v\bmod8$ is unchanged.
+At $Qr$ the test reduces to $\bit(r)\ne\bit(r+d)$.
+
+The composition defining $G_{u+1,i}$ consists of four smaller
+compositions separated by offsets $Q(8i+2k)$, $k=1,2,3$.
+In units of $Q$, the following instructions give $H_{u+1}(i,j)$.
+\begin{enumerate}
+\item Put $r=4j+H_u(4i,4j)$.
+\item For $k=1,2,3$ in order, set $r=M_{8i+2k}(r)$ and then
+      $r=r+H_u(4i+k,r)$.
+\item Return $\lceil r/4\rceil-j$.
+\end{enumerate}
+Rounding up after each smaller composition is exact, since the next
+mismatch is at a multiple of $Q$. Rounding twice at the end is
+equivalent to rounding directly in units of $4Q$.
+
+\newpage
+\heading{3. A lower bound that improves every two levels}
+\begin{lemma}\label{improve}
+If $H_u(i,j)\ge A$ for all $i,j$ and some integer $A\ge0$,
+then $H_{u+2}(i,j)\ge A+1$ for all $i,j$.
+\end{lemma}
+\begin{proof}
+Divide the larger composition directly into 16 smaller ones at
+scale $Q$, separated by offsets $Q(32i+2l)$, $1\le l\le15$.
+After rounding in units of $Q$, each smaller composition gains
+at least $A$, and the intervening mismatch searches never retreat.
+If the final gain rounded in units of $16Q$ is at most $A$,
+all 16 gains equal $A$ and all 15 mismatch searches have length zero.
+Consequently
+\[
+ \bit(16j+lA)\ne \bit(16(j+2i)+l(A+2))\qquad(1\le l\le15).
+\]
+If $A$ is odd, $l=2$ gives two zeros by reduction modulo four.
+
+If $A$ is even, one progression has step $2\bmod4$.
+Its 15 entries visit all even residues modulo 32 except the starting
+residue, which is 0 or 16. The only even residues that can give
+a one are $0,16,28\bmod32$, and $28$ always does. Hence this
+progression has at least one and at most three ones.
+
+In the other progression a constant bit cannot be its complement.
+For a nonzero step, divide the start and step by their largest
+common power of four. This leaves all bits unchanged.
+If the reduced step is a multiple of four, the reduced start is
+nonzero modulo four, so the bit is constant or alternating.
+If the step is odd, at most six of the 15 entries lie in
+$0,4,7\bmod8$, the only possible residues for a one.
+If the step is $2\bmod4$, the entries occupy distinct residues
+of one parity modulo 32. At most four odd residues and three even
+residues can give a one. Thus a nonconstant progression cannot
+supply the required 12 or more ones.
+\end{proof}
+
+\heading{4. Two finite arrays}
+For a depth $b\ge1$ put $m=2\cdot4^b$. Use the periodic bit
+test $\bit_b(t)$ which returns \emph{unknown} if $4^b\mid t$
+and $\bit(t)$ otherwise. At a pair of positions with an unknown
+bit, the upper estimate always declares a match and the lower
+estimate always declares a mismatch. With two known bits the
+comparison is exact.
+
+For the searches at $d=8i+2$ and $8i+6$, apply this comparison
+directly to $r,r+d$. For $d=8i+4$, declare a mismatch whenever
+$r\equiv3\bmod4$, and a match whenever $r\equiv1,2\bmod4$.
+If $4\mid r$ apply the comparison to $r/4,(r+d)/4$.
+These rules follow since $d\equiv4\bmod8$ interchanges residues
+3 and 7, and $\bit(4z)=\bit(z)$.
+
+\newpage
+The first declared mismatch always exists within seven increments.
+For $d\equiv2\bmod4$ this follows by testing $r\equiv7\bmod8$.
+For $d\equiv4\bmod8$ test $r\equiv3\bmod4$.
+The search distances are periodic in $r$ modulo $4m$ and in $i$
+modulo $m/2$. Therefore the recurrence in Section~2, using
+these searches, preserves arrays periodic in $i$ modulo $m/2$
+and in $j$ modulo $m$. Indeed an increase of $m$ in $j$
+increases every intermediate position by $4m$.
+
+For the upper array $U$ use $b=2$, with $U_0=8$ everywhere.
+For the lower array $V$ use $b=3$, with $V_0=0$ everywhere.
+In the latter recurrence replace each new entry of $V_{u+1}$
+by its maximum with $1+\min V_{u-1}$, using $\min V_{-1}=-1$.
+All indices of the arrays are read modulo their respective periods.
+
+The initial inequalities $V_0\le H_0\le U_0$ follow from the
+bound for odd offsets in Section~1. Inductively the inequalities
+persist. Indeed each smaller composition, with rounding, is
+nondecreasing in its starting position. Thus if an upper estimate
+starts further along, it bounds the exact rounded position there
+and hence also the exact position from the original start.
+The first declared upper mismatch is no earlier than the true one.
+The lower estimates work in the opposite direction, and taking
+the extra maximum is valid by Lemma~\ref{improve}.
+
+Here are the two finite identities used in the proof.
+\[
+\begin{array}{lrrrc}
+\toprule
+\text{Array}&\text{Entries}&\text{First level}&\text{Last level}
+  &\text{Last minus first in every entry}\\
+\midrule
+ U&512&4&108&128\\
+ V&8\,192&7&423&512\\
+\bottomrule
+\end{array}
+\]
+The lower minima at levels $6,422$ are $6,518$, respectively.
+The accompanying Python verifier computes the two arrays by
+the recurrence, compares every entry, and checks the previous
+minima. No hash or floating-point comparison is used.
+
+Adding a constant $C$ divisible by $4m$ to every entry and to
+the previous minimum adds exactly $C$ to the next array.
+In fact the four additions of array entries shift the final
+intermediate position by $4C$, without changing any search distance
+or array index. Thus the displayed identities repeat indefinitely.
+Since $128/104=512/416=16/13$, both arrays are within a bounded
+distance of $(16/13)u$ at every level. This proves \eqref{key}.
+
+\newpage
+\heading{5. Matching costs}
+By rounding the initial position up or down to a multiple of $Q$
+and using monotonicity, \eqref{key} gives
+\begin{equation}\label{progress}
+ G_{u,i}(s)-s=Q\big((16/13)u+O(1)\big)
+\end{equation}
+uniformly for all $s,i$. In a range of $B+1$ consecutive offsets
+there are $B/(2Q)+O(1)$ complete groups as in Section~1 and
+at most two partial groups. Ignoring all offsets divisible by $2Q$,
+one can accordingly match at least
+\[
+ (8/13)Bu-O(B+Q(u+1))
+\]
+inputs, by skipping the unused offsets. The same expression with
+a plus sign before the error bounds the total number of inputs
+matched at offsets \emph{not} divisible by $2Q$ in any embedding,
+even when it also uses offsets divisible by $2Q$. Indeed the
+offsets are nondecreasing, and each partial group gains at most
+as much as a complete group from the same starting position.
+
+To control the next term, split the offsets into groups of different
+sizes. This isolates a single offset where a long exact match might
+produce a substantial saving.
+
+\begin{lemma}\label{radix}
+Take $N\ge1$ consecutive offsets. Omit the multiple of $4^U$,
+if present, where $4^U$ is the least power of four greater than $N$.
+Applying the remaining $M_d$ in increasing order advances the input by
+\[
+ (8/13)N\log_4 N+O(N)
+\]
+uniformly in the initial position and the offsets. The same upper
+bound applies to the total number matched at these remaining offsets
+even if the omitted offset is used as well.
+\end{lemma}
+\begin{proof}
+Start with the at most two intervals on either side of the omitted
+offset, or the whole interval if there is no such offset. Each lies
+in a group of level $U$. Split a partially covered group of level
+$v+1$ into the four groups of level $v$ and three single intervening
+offsets, as in Section~2. Keep covered single offsets and whole
+groups, discard uncovered parts, and repeat on partially covered
+groups only. A level-zero group is a singleton.
+
+At each level only groups containing an interval endpoint can
+be partial. Thus $O(1)$ whole groups and $O(1)$ single offsets
+are retained per level. Single offsets arising in a split have
+the form $4^v(8i+2k)$ for $k=1,2,3$. Their total gain is
+$O(\sum_{v<U}4^v)=O(N)$ by the mismatch bound in Section~1.
+
+Let $a_v$ count the retained whole groups of level $v$.
+Since their sizes are $2\cdot4^v-1$ we have
+\[
+ 2\sum_v a_v4^v=N+O(U),\qquad
+ \sum_v a_v(U-v)4^v=O(4^U)=O(N).
+\]
+Summing \eqref{progress} gives the result since $U=\log_4 N+O(1)$.
+Each group's bound is independent of the starting position, so a
+gain at the omitted offset does not affect the upper estimate.
+\end{proof}
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{binary}]
+Take offsets $y-x,\ldots,y-x+N-1$.
+By Lemma~\ref{radix}, with $N-1$ skips one can read at least
+$(8/13)N(\log_4 N-C)$ inputs for some absolute constant $C$.
+If the last offset is omitted, one need only use the preceding
+offsets. When $x=1,y=2$ there is no omitted multiple, so the
+number readable is also at most $(8/13)N(\log_4 N+C)$.
+
+For fixed $c_0$ put
+$N=\left\lceil(13/8)h/(t-\log_4 t+c_0)\right\rceil$.
+Then $\log_4 N=t-\log_4 t+\log_4(13/8)+o(1)$.
+Choosing $c_0$ sufficiently negative gives a uniform upper
+bound for $B(x,y,h)$. Choosing it sufficiently positive gives
+the corresponding lower bound for $B(1,2,h)$. This proves
+the first assertion.
+
+For the second, take an optimal embedding with $N-1=B(x,y,h)$.
+For large $h$ we have $N-1\le2h/t$ by the upper estimate.
+If the possible omitted offset is indivisible by $P$,
+its own contribution is at most $8P=o(h)$ by Section~1.
+Thus $h\le(8/13)N\log_4 N+O(N+P)$, giving the asserted
+lower bound under the interval restriction.
+\end{proof}
+
+For example, for fixed $x$, among any $P$ successive starting
+positions $y$ only $O(P/\sqrt t)$ can violate the interval
+restriction. This follows by counting the residues of $y-x$
+within $2h/t$ below a multiple of $P$. It need not hold for
+starting positions selected by previous matches.
+
+\heading{6. A sufficient condition for permanent separation}
+Write $\sums$ for the sums of two squares. For each $k$ start
+at $x_0=k^2,\ y_0=(2k+1)^2$. List the members $x_1<\cdots<x_M$
+of $\sums$ strictly between $k^2$ and $(k+1)^2$.
+Put $h_i=x_i-x_{i-1}-1$, and recursively define
+\[
+ b_i=B(x_{i-1}+1,y_{i-1}+1,h_i),\quad z_i=y_{i-1}+h_i+b_i+1,
+ \quad y_i=\min(\sums\cap[z_i,\infty)),\quad E_i=y_i-z_i ,
+\]
+with $B(x,y,0)=0$.
+
+\newpage
+If the labels strictly between $k^2$ and $(k+1)^2$ fit in order
+strictly between $(2k+1)^2$ and $(2k+2)^2$, then
+\[
+ \sum_{i=1}^M (b_i+E_i)\le 2k+2 .
+\]
+Indeed any full match dominates these relaxed matches at every
+$x_i$ by induction. Each intervening stretch must preserve
+$\bit$, and then $x_i$ needs a target in $\sums$. The sum is
+the growth of the offset up to $x_M$, bounded by the excess
+$4k+2-2k$ of the target length over the source length.
+
+Put $H=\log_4\log k$. Suppose for fixed $\theta>0$ that, for
+all large $k$, some gaps of total length $\sum h_i\ge 2k\theta$
+satisfy the following two requirements.
+\begin{enumerate}
+\item Uniformly on those gaps $\log_4 h_i=(1/2+o(1))H$.
+\item For each such gap, the interval from $y_{i-1}-x_{i-1}$
+to $y_{i-1}-x_{i-1}+2h_i/\log_4 h_i$ contains no multiple
+of the power $P$ of Theorem~\ref{binary} for $h=h_i$.
+\end{enumerate}
+Then a sufficient additional estimate for a disproof is
+\[
+ \limsup_{k\to\infty} H\left(1-\frac{\sum_i E_i}{2k}\right)
+ <\frac{13}{4}\theta .
+\]
+Indeed Theorem~\ref{binary} gives
+$\sum_i b_i\ge (13/4-o(1))\,2k\theta/H$. Together these estimates
+exclude a fit for every sufficiently large $k$.
+
+If fits are excluded from $k=K\ge1$ onward, choose $m\ge K+2$.
+The output at a square input is a square, so its root grows by
+at least one each time. Hence $S_m(K^2)\ge(2K+1)^2$.
+If $S_m(k^2)\ge(2k+1)^2$, then the absence of a fit forces
+$S_m((k+1)^2)\ge(2k+3)^2$. Meanwhile $S_2(n)\le4n$ by
+greediness and $c(4n)=c(n)$, which follows by parity for sums
+of up to three squares and by Lagrange's four-square theorem.
+Thus the two sequences could never agree permanently.
+
+\textbf{The arithmetic estimates are unproved.} In particular
+the starting positions $z_i$ for the waits $E_i$ depend on the
+previous matches. A distribution of gaps between sums of two
+squares at uniformly sampled positions would not settle this test.
+
+\newpage
+\heading{7. Long runs in a match of all four labels}
+We give the details needed to apply \eqref{progress} to
+Theorem~\ref{global}. These adapt the short-interval argument
+in the companion source \texttt{A159629-global.tex}.
+Fix $0<\eta<1$ and $\epsilon>0$. For large integer $X$ put
+\[
+ L=\lceil(\log X)^{1/2+\epsilon}\rceil,\qquad
+ A=\lceil 2\log_9\log X\rceil,\qquad D=C/\sqrt{\log X},
+\]
+where $C$ is the Landau--Ramanujan constant. Write $g$ for the
+indicator of $\sums$.
+
+Except for $o(X)$ integer starts $x\in[\eta X/2,2X]$, the
+following holds for all $0\le b\le A$ and $h=L,9L$.
+In $(\lfloor x/9^b\rfloor,\lfloor x/9^b\rfloor+h]$
+the count of $\sums$ is between $Dh/2$ and $2Dh$, and each
+unit residue modulo three contributes at least $Dh/3$.
+
+To see this, apply Theorem~1.9 of Matom\"aki and Radziwi\l\l{}
+\cite{MR} to the real multiplicative functions $g,g\chi_0,g\chi$
+where $\chi_0,\chi$ are the two characters modulo three.
+At primes their absolute values are one for $p=2$ and
+$p\equiv1\bmod4$, zero otherwise. The prime number theorem
+in progressions gives nonvanishing with $\alpha=1/2$ by partial
+summation. On dyadic intervals $[Y,2Y]$ with
+$Y\asymp_\eta X/9^b$, the normalizing length in that theorem
+is $\asymp\sqrt{\log Y}$ and the product multiplying the error
+is $\asymp1/\sqrt{\log Y}$, by Mertens' estimate in progressions.
+Thus the normalized length $h_0\asymp(\log X)^\epsilon$,
+uniformly in $b$. Choose $\theta=1/16$, any admissible $\rho>0$
+and a sufficiently small fixed $\delta>0$. The short and dyadic
+means differ by at most $D/20$ except at
+$O(Y(\log X)^{-\gamma})$ starts for some fixed $\gamma>0$.
+Landau's and Prachar's asymptotics \cite{G} give dyadic means
+$\sim D$ for $g$ and $\sim4D/9$ for $g(\chi_0\pm\chi)/2$.
+Lifting the exceptional starts to at most $9^b$ starts each
+and summing over $b$ gives $o(X)$ exceptions.
+
+Suppose $F(X)\le2X$, and split $[\eta X,X]$ into runs of
+constant offset $d=F(n)-n$. These offsets are positive for
+large $X$ and nondecreasing. Consider $d=9^b v$ with
+$9\nmid v$ and $b<A$. If a window $(x,x+9^{b+1}L]$ lies
+in the run, then $x$ or $x+d$ must be exceptional.
+
+Indeed $g(9n)=g(n)$ and an odd exponent of three forces $g=0$.
+If $3\mid v$, one of the inputs $9^{b+1}t$ has $g(t)=1$,
+but its image has odd exponent of three. Otherwise at least
+$3DL$ inputs $9^b t$ have $g(t)=1$ and $t\equiv-v\bmod3$.
+Their images must be norms divisible by $9^{b+1}$, of which
+there are at most $2DL$. Both arguments contradict preservation
+of $g$ by $F$.
+
+\newpage
+Each run of length at least $2\cdot9^{b+1}L$ contains at least
+half its length in such window starts. The starts are distinct
+and so are the translated starts $x+d=F(x+1)-1$.
+Thus all these long runs together occupy $o(X)$ positions.
+
+Choose $Q=4^u$ the least power of four at least
+$L(\log\log X)^3$. Runs with $2Q\mid d$ have total length
+$o(X)$. Indeed, for $b<A$ the remaining shorter runs at such
+offsets have total length at most
+\[
+ \sum_{b<A}\frac{X}{2Q9^b}\,2\cdot9^{b+1}L
+ \ll XAL/Q=o(X).
+\]
+Here each offset occurs just once and is at most $X$.
+For all $9^A\mid d$ the mismatch bound of Section~1 gives
+total length at most
+$\sum_{4^a\le X}8\cdot4^a X/(9^A4^a)\ll X\log X/9^A=o(X)$.
+
+\heading{8. Rounding at square inputs}
+\begin{proof}[Proof of Theorem~\ref{global}]
+Write $F(k^2)=r_k^2$, since exactly the positive squares have
+label one. Then $r_k-k$ is nonnegative and nondecreasing.
+It suffices to prove the bound at squares $X=K^2$ by monotonicity
+of $F(n)-n$ and $(K+1)^2/K^2\to1$.
+Along any subsequence where the claimed lower limit is at issue,
+we can assume $F(X)-X=O(X/\log\log X)$.
+Hence $r_K-K=O(K/\log\log X)$.
+
+Fix $0<\delta<1/2$. Among $(1-\delta)K\le k<K$, all but
+$o(K)$ have $r_{k+1}=r_k+1$. By Section~7 with $\eta=1/4$,
+we can choose such a $k$ whose $2k$ interior inputs contain
+only $o(K)$ offsets divisible by $2Q$, counting repetitions.
+The entire range of offsets in the block has width
+$B=2(r_k-k)\le2(r_K-K)$ by subtraction at the endpoints.
+Section~5 therefore gives
+\[
+ 2(1-\delta)K \le (8/13)Bu+O(B+Qu)+o(K),
+ \qquad u\sim (1/2+\epsilon)\log_4\log X.
+\]
+Both error terms are $o(K)$. Since
+$F(X)-X\ge2K(r_K-K)\ge KB$, letting $\delta,\epsilon$
+tend to zero proves the claim.
+\end{proof}
+
+\begin{thebibliography}{9}\small
+\bibitem{MR} K.~Matom\"aki and M.~Radziwi\l\l,
+\href{https://arxiv.org/abs/2007.04290}{Multiplicative functions in short intervals II}.
+\bibitem{G} O.~Gorodetsky,
+\href{https://arxiv.org/abs/2111.12662}{Sums of two squares are strongly biased towards quadratic residues},
+Section~1A.
+\end{thebibliography}
+\end{document}

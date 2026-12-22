@@ -1,0 +1,4 @@
+Range 381..10000, q=floor(sqrt(k)).
+Full one-block fits: 0/9620.
+t=0 passed: 9620. All q-3 tests passed: 9607.
+First failure: 6813. Last passing root: 10000 (0 if absent).

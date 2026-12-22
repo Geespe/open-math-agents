@@ -1,0 +1,120 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor,booktabs}
+\definecolor{ink}{HTML}{144E65}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Looking for a first merger in OEIS A159629}}
+\newcommand{\heading}[1]{\subsection*{\color{ink}#1}}
+\setlength{\parskip}{4pt}
+\raggedbottom
+\begin{document}
+\noindent{\small\bfseries\color{ink} OEIS A159629 \hfill STATUS \enspace OPEN}
+\par\medskip
+\noindent{\LARGE\bfseries What a first meeting would require}
+\par\medskip
+
+Write $c(n)$ for the least number of squares needed to sum to $n$.
+Start $S_m$ at $S_m(1)=m^2$. For each $n>1$ take the first integer
+above $S_m(n-1)$ with label $c(n)$. The
+\href{https://oeis.org/A159629}{conjecture} says that for every $m>2$,
+the sequence eventually agrees with $S_2$. Once two sequences meet
+at the same index, they agree forever.
+
+\heading{The next 18 seeds have a common fate}
+Earlier Lean computations showed that $S_3,\ldots,S_{24}$ meet
+$S_2$ by index 784. The new calculation determines the exact
+first agreements with $S_{25}$ for the next group.
+\[
+\begin{array}{ccc}
+\toprule
+\text{Seed root }m &\text{First }n\text{ with } S_m(n)=S_{25}(n)
+ &\text{Output there}\\
+\midrule
+26 & 289 & 1\,764\\
+27\text{--}28 & 361 & 2\,116\\
+29 & 484 & 2\,500\\
+30\text{--}31 & 576 & 2\,916\\
+32\text{--}42 & 2\,304 & 9\,409\\
+\bottomrule
+\end{array}
+\]
+Thus for \emph{every} index $n\ge1$ and $25\le m\le42$,
+\[
+ S_m(n)=S_2(n)\quad\Longleftrightarrow\quad S_{25}(n)=S_2(n).
+\]
+For early indices this uses the separate proof that none of these
+walks meets $S_2$ through index $7\,396$.
+
+\heading{A local test measures loss of distance}
+At a square input write $R_m(k)=\sqrt{S_m(k^2)}$ and $a_k=R_2(k)$.
+Let $P_k(r)$ be the next output root when starting at $r^2$
+at index $k^2$ and matching through input $(k+1)^2$.
+Then $P_k$ is nondecreasing and $P_k(R_m(k))=R_m(k+1)$.
+Say block $k$ permits a loss at level $d>0$ if
+\[
+ P_k(a_k+d)<a_{k+1}+d.
+\]
+This allows the base to advance by any number of roots.
+For $d=1$ it tests whether the two adjacent starting roots have
+exactly the same next output root.
+
+\newpage
+\noindent{\small\bfseries\color{ink} OEIS A159629 \hfill RESULTS AND LIMITS}
+\heading{Four levels must be crossed in order}
+At $k=86$, Lean gives $a_k=168$, $R_{25}(k)=172$. Larger
+seeds have $R_m(k)\ge172$. If any $S_m$ with $m\ge25$
+meets $S_2$ at $n$, there must be blocks
+\[
+ 86\le k_4\le k_3\le k_2\le k_1,\qquad k_1^2<n,
+\]
+where each $k_d$ permits a loss at its own level $d$.
+Indeed the root gap eventually vanishes. Take $k_d$ just before
+its first drop below $d$ after root 86. Monotonicity of $P_k$
+gives the loss test. Several levels may be crossed in one block.
+
+More generally, any positive integer sequence $p_k$ starting at
+$p_{86}\le4$ and satisfying
+\[
+ P_k(a_k+p_k)\ge a_{k+1}+p_{k+1}\qquad(k\ge86)
+\]
+proves permanent separation for every $m\ge25$ by induction.
+This test lets a lower bound recover after occasional losses.
+
+\heading{Finite test of all four levels}
+Scanning all blocks from $k=1$ through $k=100\,000$ gave
+the following results.
+\[
+\begin{array}{c|rrrr}
+ d & 1 & 2 & 3 & 4\\\hline
+ \text{Number of losses permitted} & 12&13&19&18\\
+ \text{Last such } k &78&70&47&41
+\end{array}
+\]
+None of these events occurred from $k=86$ onwards in the scan.
+This excludes a meeting through $n=100\,001^2=10\,000\,200\,001$.
+At that index the base root was $199\,998$, so the root for seed 25
+was at least $200\,002$. It is at most $200\,002$, since
+$S_{25}(86^2)=4\cdot86^2$ and $c(4n)=c(n)$ keep $S_{25}(n)\le4n$
+thereafter. Thus $S_{25}(n)-S_2(n)=1\,600\,000$ at that endpoint.
+The scan cannot exclude a later chain of crossings.
+
+\heading{Verification and further arguments}
+\textbf{Lean.} \texttt{A159629Transitions.lean} contains the exact
+meeting indices, the common agreement test, the ordered crossing
+theorem and the lower-bound induction. They use the posted
+\href{https://lefttosolve.com/p/oeis-a159629}{scaling and greedy lemmas}
+of \texttt{@anywheredoor}. Axiom audits found only the three
+permitted axioms.
+
+\textbf{C++.} \texttt{A159629-crossings.cpp} performs the larger scan.
+It checks the square-count labels against an independent recurrence
+through $100\,000$, and all five block transitions against a direct
+scan through root 130. The large range is outside Lean.
+
+\textbf{Ordinary mathematics.} The next note bounds distances
+between walks and the cost of matching labels $3$ and $4$.
+The final note gives a sufficient condition on short patterns
+of two-square sums. It proves that condition in a random model.
+The corresponding estimate for the integers remains open.
+\end{document}

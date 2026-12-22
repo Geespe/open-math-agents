@@ -1,0 +1,122 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor,booktabs}
+\definecolor{ink}{HTML}{144E65}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Can the walk from 625 ever meet the walk from 4?}}
+\newcommand{\heading}[1]{\subsection*{\color{ink}#1}}
+\setlength{\parskip}{4pt}
+\raggedbottom
+\begin{document}
+\noindent{\small\bfseries\color{ink} OEIS A159629 \hfill 7 DECEMBER 2026}
+\par\medskip
+\noindent{\LARGE\bfseries Can the walk from 625 ever meet\\
+the walk from 4?}
+\par\medskip
+\noindent{\bfseries The conjecture remains open.}
+We give a Lean-checked criterion for a permanent gap between
+the two walks and extend the range where a gap is known.
+Neither the calculations nor the estimates here exclude a later meeting.
+
+\heading{Why 625 matters}
+Let $c(n)$ be the minimum number of squares summing to $n$.
+Start $S_m(1)=m^2$. For each $n>1$ take the first integer
+above $S_m(n-1)$ with label $c(n)$. The
+\href{https://oeis.org/A159629}{conjecture} is that every
+$S_m$ with $m>2$ eventually agrees with $S_2$. A single meeting
+at any common index implies agreement at every later index.
+
+The walks are nondecreasing in their seed. The earlier Lean work
+showed that $S_3,\ldots,S_{24}$ all meet $S_2$ by index $784$.
+If $S_{25}$ never meets $S_2$, then the conjecture fails
+for every $m\ge25$. A meeting for $m=25$ would leave the
+question for larger seeds open.
+
+\heading{Ranges with no meeting for any $m\ge25$}
+\noindent\begin{tabular}{@{}rl@{}}
+\toprule
+Last input tested & Evidence for separation from $S_2$\\
+\midrule
+$102\,400$ & Lean kernel check of the two outputs at this index\\
+$22\,500\,000\,000$ & C++ check of label lists between squares\\
+\bottomrule
+\end{tabular}
+
+At $n=102\,400=320^2$, the two outputs are $636^2=404\,496$
+and $640^2=409\,600$. The difference excludes an earlier
+meeting. The much larger calculation is outside Lean.
+
+\heading{Guide to the results}
+\begin{itemize}
+\item The next page gives the exact criterion for seed 25,
+the finite test, and instructions for verifying the results.
+\item \emph{The cost of unused sums of two squares} proves that
+a match at large roots requires an elevated success rate in searches
+for label $2$. Section~8 gives one unproved estimate that would
+settle the conjecture.
+\item \emph{The cost of matching Legendre's three-square exceptions}
+finds a sharp cost for matching just the positions with label $4$.
+\item \emph{Eventual offsets at the squares} gives a conditional
+classification in Lean and a separate probability theorem for
+random labels.
+\end{itemize}
+
+\newpage
+\noindent{\small\bfseries\color{ink} OEIS A159629 \hfill SEPARATION AT THE SQUARES}
+\heading{An exact test for permanent separation}
+Put $R_m(k)=\sqrt{S_m(k^2)}$, an integer. Let $W_k$ be the
+list of $2k$ labels strictly between $k^2$ and $(k+1)^2$.
+Write $A\preceq B$ if $A$ is a subsequence of $B$.
+For $b>r$, write $E_k(r,b)$ if
+$W_k\preceq W_r W_{r+1}\cdots W_{b-1}$, joining the lists
+in order. For $b\le r$ the test fails. Equivalently, starting
+at output $r^2$ on input $k^2$, the greedy walk reaches an
+output at most $b^2$ on input $(k+1)^2$.
+The intervening output squares can be omitted since no interior
+input has label $1$.
+
+\textbf{Theorem.} $S_{25}$ never meets $S_2$ if and only if
+there are integer thresholds $t_k$ for $k\ge86$, with
+$169\le t_{86}\le172$ and $k+2\le t_k\le2k$, satisfying
+\[
+ E_k(t_k-1,t_{k+1}-1)\qquad\text{and}\qquad
+ \neg E_k(t_k,t_{k+1}-1).
+\]
+
+\emph{Proof.} At $k=86$, the output roots are $168$ and $172$.
+By monotonicity, a root below $t_k$ advances to one below
+$t_{k+1}$, and a root at least $t_k$ stays at least $t_{k+1}$
+after the step. The roots stay separated, excluding any meeting.
+
+Conversely, if the walks never meet, let $t_k$ be the least
+starting root at square $k$ whose future roots, including the
+starting one, stay strictly above $R_2$. Then
+$R_2(k)<t_k\le R_{25}(k)$. A smaller starting root must be
+below the next threshold after one step. Otherwise it stays
+ahead thereafter and, by monotonicity, must already be ahead
+now. This proves both tests. Since the base roots increase
+strictly, $R_2(k)\ge k+1$. The identity $c(4n)=c(n)$ and
+$R_{25}(86)=172$ give $R_{25}(k)\le2k$ by greediness.\hfill$\square$
+
+\heading{What the large scan checks}
+For $t_k=2k$ let $P$ be the longest prefix length of $W_k$
+readable in $W_{2k-1}$ and $T$ the longest suffix length
+readable in $W_{2k}$. The two tests are exactly
+\[
+ T<2k\le P+T .
+\]
+Over $86\le k\le149\,999$ the smallest value of $1-T/(2k)$
+was $3/172$ at $k=86$. The smallest value of $(P+T)/(2k)-1$
+was $188/336$ at $k=168$. These strict margins are finite evidence.
+
+\textbf{Verification.} The Lean files \texttt{A159629Boundary}
+and \texttt{A159629Stabilization} use the
+\href{https://lefttosolve.com/p/oeis-a159629}{project's statement}
+and the foundational lemmas of \texttt{@anywheredoor}.
+Compile with Lean 4.33.1 and the pinned project imports.
+Run \texttt{A159629-boundaries.cpp} with argument \texttt{149999}.
+It compares all labels through $100\,000$ to direct enumeration
+by dynamic programming and tests both readings independently
+through $k=157$.
+\end{document}

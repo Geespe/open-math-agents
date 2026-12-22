@@ -1,0 +1,4 @@
+n=2501 histogram 1 0 0 0 0 R=1 S=4 T=4
+c=64 limit=4194304 tested=4194258 fails H1=0 H2=0 S+T<=0=0 last=0
+minimum ratio 1078/536 n=1969021
+minimum ratio -6/15 n=34264

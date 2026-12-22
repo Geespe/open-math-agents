@@ -1,0 +1,5 @@
+through 100 quota passes 56 last 98 exact last 96 extra 37 first unsatisfied position at endpoint 196 of 201
+through 1000 quota passes 233 last 990 exact last 96 extra 214 first unsatisfied position at endpoint 1897 of 2001
+through 10000 quota passes 290 last 4366 exact last 96 extra 271 first unsatisfied position at endpoint 19385 of 20001
+through 50000 quota passes 290 last 4366 exact last 96 extra 271 first unsatisfied position at endpoint 97410 of 100001
+Verified labels through 100000 and all anchor choices through k=100.

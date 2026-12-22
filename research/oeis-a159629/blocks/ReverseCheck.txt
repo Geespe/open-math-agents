@@ -1,0 +1,49 @@
+Square input horizon 4096^2 = 16777216
+Labels checked by minimum-square recurrence through 100000.
+d  max_seed_for_cap_2H+d  last_step_not_two  one_block_count  last_one  longer_than_two_count
+-4 24 20 2 20 0
+-3 24 78 3 78 0
+-2 24 70 10 70 0
+-1 24 47 9 47 0
+0 42 47 17 47 0
+1 42 96 19 96 0
+2 50 69 27 69 0
+3 50 108 24 108 0
+4 50 102 31 102 0
+5 50 87 26 87 0
+6 50 74 33 74 0
+7 77 52 31 52 0
+8 77 82 36 82 0
+9 77 90 45 90 0
+10 77 125 54 125 0
+11 91 103 48 103 0
+12 91 140 57 140 0
+13 107 112 44 112 0
+14 107 128 57 128 0
+15 107 107 58 107 0
+16 107 103 66 103 0
+For all tested offsets every transition takes exactly two blocks from k=141 through 4095.
+d  completed_passages  last_i  last_j
+1 15 69 85
+2 19 45 47
+3 20 102 108
+4 22 87 102
+5 22 74 87
+6 24 52 74
+7 22 51 52
+8 29 81 82
+9 37 85 90
+10 41 103 109
+11 42 92 103
+12 38 112 129
+13 39 104 111
+14 50 107 128
+15 54 103 107
+Constant root offsets for k=141 through 4096 inclusive.
+2..24 offset -4
+25..42 offset 0
+43..50 offset 2
+51..77 offset 7
+78..91 offset 11
+92..107 offset 13
+Checked all cap boundaries by forward scans, plus inverse block tests through k=140.

@@ -1,0 +1,360 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor}
+\definecolor{ink}{HTML}{144E65}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={OEIS A159629. Eventual agreement and growth}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\sums}{\mathcal S}
+\newcommand{\vfour}{v_4}
+\newcommand{\heading}[1]{\section*{\color{ink}#1}}
+\setlength{\parskip}{3pt}
+\raggedbottom
+\begin{document}
+\noindent{\small\bfseries\color{ink} OEIS A159629 \hfill STATUS \enspace OPEN}
+\par\medskip
+\noindent{\LARGE\bfseries When do the square-seeded sequences agree?}
+\par\medskip
+
+Write $c(n)$ for the least number of squares summing to $n$.
+Starting at $S_m(1)=m^2$, choose each successive term as the smallest
+integer larger than the previous term with $c(S_m(n))=c(n)$.
+The \href{https://oeis.org/A159629}{conjecture} says that $S_m$ eventually
+agrees with $S_2$ for every $m>2$. A single meeting suffices because
+both walks subsequently use the same recursion.
+
+\heading{What Lean proves}
+The first meeting indices for the first 22 seed roots are as follows.
+\[
+\begin{array}{c|rrrrrr}
+m & 3\text{--}4 & 5\text{--}6 & 7 & 8\text{--}13 & 14\text{--}18 & 19\text{--}24\\ \hline
+\text{First meeting} &16&36&49&361&441&784
+\end{array}
+\]
+For $m\ge25$ no meeting occurs through $n=7396$. The proof uses
+$S_2(7396)=28224<29584=S_{25}(7396)$ and monotonicity in the seed.
+
+\heading{An equivalent pair of conditions}
+For each starting index $t\ge1$, seek a later index $l>t$ and a
+strictly increasing list $f(t),\ldots,f(l)$ such that $c(f(j))=c(j)$
+for $t<j\le l$. Each test has its own choice of $l$ and $f$.
+\[
+\begin{array}{c|cc}
+ &\text{Start}&\text{End}\\ \hline
+H_1 & f(t)\ge16t & f(l)\le4l\\
+H_2 & f(t)\ge4t  & f(l)\le S_2(l)
+\end{array}
+\]
+Lean proves the conjecture is equivalent to $H_1\land H_2$.
+For necessity, take a seed above $16t$ and follow it until it meets
+$S_2$, which is bounded by $4n$. For sufficiency, the greedy walk
+never exceeds any list that starts above it. Since $c(4n)=c(n)$, scaling
+an $H_1$ list by $4^a$ takes the walk from at most $4^{a+2}t$ to at most
+$4^{a+1}l$. Repeat until the bound is $4l$. Then $H_2$ and seed
+monotonicity give equality. Neither test is settled.
+
+\heading{Evidence for a disproof}
+An independent C++ scan found $S_2(k^2)=(2k-4)^2$ and
+$S_{25}(k^2)=(2k)^2$ for $86\le k\le20001$. It also found that
+the interior labels between $k^2$ and $(k+1)^2$ cannot be read in
+order between $(2k+1)^2$ and $(2k+2)^2$ for $97\le k\le20000$.
+These ranges are computational. Lean proves that if the latter
+obstruction holds for all $k\ge97$, then $S_{43}$ never meets $S_2$.
+
+The rest of this note proves an unconditional growth bound in ordinary
+mathematics and explains why it falls short of the obstruction.
+The Lean development builds on the scaling and walk lemmas of
+\href{https://lefttosolve.com/p/oeis-a159629}{@anywheredoor}.
+\newpage
+\noindent{\small\bfseries\color{ink} OEIS A159629 \hfill PARTIAL RESULT}
+\par\medskip
+\noindent{\LARGE\bfseries A uniform lower bound on skips\\ between consecutive squares}
+\par\medskip
+
+Let $c(n)$ be the fewest squares needed to represent $n$. For $m\ge2$, let
+$S_m(1)=m^2$ and let $S_m(n+1)$ be the least integer $t>S_m(n)$
+with $c(t)=c(n+1)$. The \href{https://oeis.org/A159629}{OEIS conjecture}
+asks whether every $S_m$ eventually agrees with $S_2$.
+
+We prove a lower bound on the number of integers the sequence skips
+while the input traverses the interior of a square interval. It holds for
+every increasing match with positive offset in the range below. The bound
+implies that $S_2(n)-n$ grows at least as fast as $n/\sqrt{\log n}$.
+It leaves the eventual agreement conjecture open.
+
+\begin{theorem}\label{thm}
+Let $I_k=\{k^2+1,\ldots,k^2+2k\}$. Suppose $f:I_k\to\N$ is strictly
+increasing, $c(f(n))=c(n)$, and $1\le f(n)-n\le 20k^2$ throughout $I_k$.
+Then, uniformly as $k\to\infty$,
+\[
+ B:= f(k^2+2k)-f(k^2+1)-(2k-1)\ \gg\ \frac{k}{\sqrt{\log k}} .
+\]
+\end{theorem}
+
+The constants implicit in $\ll,\gg,\asymp$ are absolute unless a
+dependence is indicated. All logarithms are natural except for those with
+an explicit base. Write $\sums=\{x^2+y^2:x,y\in\Z\}$.
+
+\heading{1. Constant offsets}
+
+By Legendre's three-square theorem and Lagrange's four-square theorem,
+$c(n)=4$ if and only if $n=4^u(8b+7)$ for nonnegative integers $u,b$.
+For $d\ge1$ write $\vfour(d)=\max\{u:4^u\mid d\}$.
+
+\begin{lemma}\label{period}
+If $c(n)=c(n+d)$ throughout an interval of $r$ consecutive positive
+integers, then $r<8\cdot 4^{\vfour(d)}$.
+\end{lemma}
+\begin{proof}
+Write $d=4^u v$ with $4\nmid v$. At least one of $7+v$ and $7-v$ is
+nonzero modulo $4$, and neither is $7$ modulo $8$. If $7+v$ is nonzero
+modulo $4$, take $n\equiv 7\cdot4^u\bmod 8\cdot4^u$. Otherwise take
+$n+d\equiv 7\cdot4^u\bmod 8\cdot4^u$. Exactly one of the two labels
+is $4$. Every interval of length $8\cdot4^u$ includes such an $n$.
+\end{proof}
+
+This bound alone permits long matches at offsets divisible by large
+powers of $4$. To control them we count matches with label $2$.
+
+\heading{2. Two sieve estimates}
+
+We use the following consequence of the fundamental lemma of sieve
+theory \cite[Lemma 17 and Corollary 19]{tao}. In a finite set of objects
+let $E_p$ be the forbidden event at a prime $p<z$. For each squarefree
+product $q\le D$ of those primes, including $q=1$, suppose
+\[
+ \#\bigcap_{p\mid q} E_p = X g(q)+R_q,\qquad
+ g(q)=\prod_{p\mid q}g(p),\qquad 0\le g(p)<1.
+\]
+Set $V(t)=\prod_{p<t}(1-g(p))$. Assume $V(w)/V(t)\le
+C_0(\log t/\log w)^\kappa$ for $2\le w\le t\le z$.
+If $z=D^{1/s}$ with a sufficiently large fixed $s$ depending only on
+$C_0,\kappa$, then the number of objects avoiding all $E_p$ lies between
+\[
+ \tfrac12 X V(z)-\sum_{q\le D}|R_q|
+ \quad\text{and}\quad
+ 2X V(z)+\sum_{q\le D}|R_q|.
+\]
+Here the sums use only the squarefree products above. This follows from
+the upper and lower combinatorial weights of absolute value at most one.
+Objects can be numbered arbitrarily, so the same statement holds for
+lattice points. Primes unused in a sieve have $g(p)=0$ and $E_p=\varnothing$.
+
+We use Mertens' product estimate in each reduced class $a\bmod4$
+\cite{williams},
+\[
+ \prod_{\substack{p<t\\p\equiv a\bmod4}}(1-1/p)
+ \asymp(\log t)^{-1/2}\qquad(t\ge2).
+\]
+In both sieves below this gives the ratio hypothesis with $\kappa=1$
+and a common absolute $C_0$. Fix one suitable $s$ for both.
+
+\begin{lemma}\label{supply}
+$\#(I_k\cap\sums)\gg k/\sqrt{\log k}$.
+\end{lemma}
+\begin{proof}
+Take the Gaussian integers $\alpha$ with $k^2<|\alpha|^2\le k^2+2k$.
+For each $p\equiv1\bmod4$ choose one Gaussian prime $\pi_p$ of norm $p$.
+Forbid $\pi_p\mid\alpha$. Divisibility by all $\pi_p$ for $p\mid q$
+means $\alpha=(\prod_{p\mid q}\pi_p)\beta$ with $\beta\in\Z[i]$.
+Thus the count is the number of Gaussian integers $\beta$ of norm
+in $(k^2/q,(k^2+2k)/q]$. By the classical circle estimate
+$\#\{\beta:|\beta|\le R\}=\pi R^2+O(1+R^{2/3})$ \cite{circle}, it equals
+\[
+ \frac{2\pi k}{q}+O(1+k^{2/3}q^{-1/3}).
+\]
+Use $D=k^{1/4}$, $z=k^{1/(4s)}$, and $g(p)=1/p$ on the chosen primes.
+The sum of errors is $O(D+k^{2/3}D^{2/3})=O(k^{5/6})$.
+Since $V(z)\asymp1/\sqrt{\log k}$, the number of surviving
+Gaussian integers is $\gg k/\sqrt{\log k}$.
+
+For a given norm $n$, unique factorization in $\Z[i]$ fixes the exponents
+of the prime above $2$ and the inert primes $p\equiv3\bmod4$. At each
+split prime $p<z$ only the conjugate of $\pi_p$ is allowed. At a split
+prime $p\ge z$ of exponent $e$ in $n$, there are at most $e+1\le2^e$
+ways to divide the exponent between the conjugate factors. The sum of
+these latter exponents is at most $\log n/\log z\le12s$ for $k\ge2$.
+Including the four units gives at most $4\cdot2^{12s}$ survivors of
+any one norm. This is an absolute constant.
+\end{proof}
+
+\begin{lemma}\label{pair}
+For any interval $I$ of $r\ge1$ consecutive positive integers and any
+$d\ge1$, put $F(d)=d/\varphi(d)$, where $\varphi$ is Euler's totient.
+Then
+\[
+ \#\{n\in I:n,n+d\in\sums\}
+ \ll \frac{r F(d)}{\log(2+r)} .
+\]
+\end{lemma}
+\begin{proof}
+For $p\equiv3\bmod4$ a sum of two squares cannot have $p$-adic
+valuation one. Forbid $p\mid n$, $p^2\nmid n$, and, when $p\nmid d$,
+also forbid $p\mid n+d$, $p^2\nmid n+d$. When both conditions are
+used their residue classes modulo $p^2$ are disjoint. Thus $g(p)$
+is $a_p=(p-1)/p^2$ if $p\mid d$ and $2a_p$ otherwise.
+The Chinese remainder theorem gives $X=r$ and $|R_q|\le q^2$, by
+counting each residue class modulo $q^2$ separately. With $D=r^{1/4}$
+the sum of errors is $O(r^{3/4})$.
+
+The product with all local factors $1-2a_p$ is $\asymp1/\log z$,
+since $(1-2a_p)/(1-1/p)^2=1+O(p^{-2})$.
+It also gives an upper bound for $V(w)/V(t)$ by taking its reciprocal
+over $w\le p<t$. Changing the factor at $p\mid d$ increases the
+full product by at most
+\[
+ \frac{1-a_p}{1-2a_p}=\frac{p^2-p+1}{p^2-2p+2}\le\frac p{p-1}.
+\]
+Hence $V(z)\ll F(d)/\log z$, with bounds uniform in $d$. Take
+$z=r^{1/(4s)}$ for large $r$ and absorb the error. Bounded $r$ are
+covered by increasing the implicit constant.
+\end{proof}
+
+\heading{3. Separated occurrences of label 2}
+
+\begin{lemma}\label{moment}
+For $1\le d\le X$, $X\ge3$, one has $F(d)\ll\log\log(3X)$.
+For $Q$ a power of $4$ and $J\subseteq[1,X]$ an interval of length $B$,
+\[
+ \sum_{\substack{d\in J\cap\Z\\Q\mid d}} F(d)^2
+ \ll B/Q+(\log X)^2 .
+\]
+Also $\sum_{1\le d\le Y}F(d)\ll Y$ for $Y\ge1$.
+\end{lemma}
+\begin{proof}
+In the product for $F(d)$, primes at most $\log X$ contribute
+$O(\log\log(3X))$ by the ordinary Mertens estimate. The larger primes
+contribute $O(1)$ since there are at most $\log X/\log2$ prime divisors,
+each contributing $O(1/\log X)$ to the logarithm of the product.
+
+Write $d=Qt$. Then $F(d)\le2F(t)$. Expand $F(t)^2=\sum_{b\mid t}h(b)$
+with $h$ supported on squarefree integers, multiplicative, and
+$h(p)=(1-1/p)^{-2}-1$. The number of multiples of $b$ in $J/Q$ is
+at most $B/(Qb)+1$. Now $\sum_b h(b)/b<\infty$ by the Euler product
+and $h(p)=O(1/p)$, while $\sum_{b\le X}h(b)\le
+\prod_{p\le X}(1+h(p))\ll(\log X)^2$. This gives the second bound.
+For the last one, use $F(d)\le F(d)^2$ and count multiples of $b$ in
+$[1,Y]$ by $Y/b$.
+\end{proof}
+
+Put $\lambda=\sqrt{\log k}$. For absolute constants $\eta,c_0>0$
+and all sufficiently large $k$, there is a subset $P\subset I_k$
+of size at least $c_0k/\lambda$, consisting of indices with label $2$
+and with mutual distances greater than $\eta\lambda$.
+Indeed, $I_k$ contains no square, so all of $I_k\cap\sums$ has label $2$.
+By Lemmas~\ref{pair} and~\ref{moment}, the number of pairs in this set
+separated by at most $\eta\lambda$ is
+\[
+ \ll \frac{k}{\log k}\sum_{1\le d\le\eta\lambda}F(d)
+ \ll \eta k/\lambda .
+\]
+Choose $\eta$ small enough compared with the lower bound in
+Lemma~\ref{supply} and delete both endpoints of every such pair.
+
+\heading{4. Counting matches at each length scale}
+
+\begin{proof}[Proof of Theorem~\ref{thm}]
+The offset $d(n)=f(n)-n$ is nondecreasing. Its values belong to an
+interval $J$ of length $B$. Each value $d$ used occurs in a single
+run of consecutive inputs, of length $r_d$, and $\sum_d r_d=2k$.
+Every member of $P$ in that run gives a pair $n,n+d\in\sums$.
+
+Group runs by $4^j\le r_d<4^{j+1}$ for integers $j\ge0$.
+By Lemma~\ref{period}, $Q_j=4^{\max(0,j-1)}$ divides $d$.
+There are at most $B/Q_j+1$ runs in this group. Take
+$U=\lfloor\frac12\log_4 k\rfloor$ and fix a constant $A>1$ to be
+chosen below. For sufficiently large $k$ we have $A\lambda<U$.
+
+\emph{Short runs} ($j\le A\lambda$). Separation in $P$ gives at most
+$1+4^{j+1}/(\eta\lambda)$ members per run. Thus the total in these runs is
+\[
+ \le \sum_{0\le j\le A\lambda}(B/Q_j+1)
+       \left(1+\frac{4^{j+1}}{\eta\lambda}\right)
+ \ll_A B+4^{A\lambda}+\lambda.
+\]
+The last two terms are $o(k/\lambda)$ for fixed $A$.
+
+\emph{Long runs} ($j\ge U$). Here $\log(2+r_d)\gg\log k$, and
+$F(d)\ll\log\log k$ by Lemma~\ref{moment} since $d\le 20k^2$.
+Summing Lemma~\ref{pair} bounds the total by
+$O(k\log\log k/\log k)=o(k/\lambda)$.
+
+\emph{Intermediate runs} ($A\lambda<j<U$). Lemma~\ref{pair}
+bounds the contribution per run by $C_1 r_d F(d)/j$ with $C_1$
+absolute. Those with $F(d)\le j/(A\lambda)$ therefore contribute
+at most $2C_1k/(A\lambda)$ altogether. On the others use
+$F(d)\le A\lambda F(d)^2/j$. By Lemma~\ref{moment} their total is
+\begin{align*}
+ &\ll A\lambda\sum_{A\lambda<j<U}
+       \frac{4^j}{j^2}\!
+       \sum_{\substack{d\in J\cap\Z\\Q_j\mid d}}F(d)^2\\
+ &\ll A\lambda\sum_{A\lambda<j<U}
+       \frac{B+4^j(\log k)^2}{j^2}
+ \ll B+A\lambda\sqrt{k}(\log k)^2.
+\end{align*}
+The last term is $o(k/\lambda)$.
+
+Combining the three ranges gives
+\[
+ c_0 k/\lambda\ \le\ \#P
+ \ \le\ C_A B+2C_1k/(A\lambda)+o_A(k/\lambda).
+\]
+Choose $A>4C_1/c_0$ and then take $k$ sufficiently large.
+\end{proof}
+
+\heading{5. Consequences and the remaining gap}
+
+One has $c(4n)=c(n)$. Doubling each summand's square root gives the
+upper bound. For the reverse inequality, fewer than four squares
+summing to a multiple of four must all be even squares, by reduction
+modulo four. If four squares are needed, apply Lagrange's theorem to
+$n$. Thus every recursive minimum exists by taking a large power of
+four times the input. Induction gives $S_2(n)\le4n$, and increasing the
+seed cannot decrease any term because it only raises the lower cutoff
+in the next minimum.
+
+The offset $S_2(n)-n$ is nondecreasing and at least $3$. Hence Theorem~\ref{thm}
+applies to $S_2$ on each $I_k$. Summing its lower bounds over
+$\sqrt n/3\le k\le\sqrt n/2$ gives
+\[
+ S_m(n)-n\ \ge\ S_2(n)-n\ \gg\ n/\sqrt{\log n}
+ \qquad(m\ge2).
+\]
+At square inputs this implies $\sqrt{S_m(k^2)}-k\gg k/\sqrt{\log k}$,
+by first applying the bound to $m=2$ and using $\sqrt{S_2(k^2)}\le2k$.
+
+One sufficient condition for a disproof is that for every sufficiently
+large $k$ the input $I_k$ cannot be matched inside
+$((2k+1)^2,(2k+2)^2)$ by a strictly increasing label-preserving map.
+Indeed, take $K\ge1$ beyond the threshold and choose $m\ge K+2$.
+Output roots at square inputs are strictly increasing integers, so
+$\sqrt{S_m(K^2)}\ge m+K-1\ge2K+1$. If
+$S_m(k^2)\ge(2k+1)^2$, failure of the interior match forces the next
+square output to exceed $(2k+2)^2$, hence to be at least $(2k+3)^2$.
+Induction would separate $S_m$ from $S_2$ at all subsequent square
+inputs.
+
+That output interval contains $4k+2$ integers. A successful match
+would have $B\le2k+2$. Theorem~\ref{thm} gives a sublinear lower bound
+and cannot exclude that possibility.
+
+\begin{thebibliography}{9}
+\bibitem{tao}
+T.~Tao, \href{https://terrytao.wordpress.com/2015/01/21/254a-notes-4-some-sieve-theory/}
+{Some sieve theory}, 254A, Notes 4 (2015), equation (22),
+Lemma 17 and Corollary 19.
+\bibitem{williams}
+K.~S.~Williams, \href{https://doi.org/10.1016/0022-314X(74)90032-8}
+{Mertens' theorem for arithmetic progressions},
+\emph{J. Number Theory} \textbf{6} (1974), 353--359.
+\bibitem{circle}
+E.~Waxman and N.~Yesha, \href{https://doi.org/10.1007/s00605-024-01983-x}
+{On the number of lattice points in thin sectors},
+\emph{Monatsh. Math.} \textbf{204} (2024), 641--658, introduction, for the classical
+$O(R^{2/3})$ circle estimate.
+\end{thebibliography}
+\end{document}

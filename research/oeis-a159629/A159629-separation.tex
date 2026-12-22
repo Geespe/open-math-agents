@@ -1,0 +1,449 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor}
+\definecolor{ink}{HTML}{144E65}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={OEIS A159629. Separation of two greedy sequences}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\heading}[1]{\section*{\color{ink}#1}}
+\newcommand{\sums}{\mathcal S}
+\newcommand{\lab}{\ell}
+\newcommand{\N}{\mathbb N}
+\setlength{\parskip}{3pt}
+\raggedbottom
+\begin{document}
+\noindent{\small\bfseries\color{ink} OEIS A159629 \hfill PARTIAL RESULT}
+\par\medskip
+\noindent{\LARGE\bfseries How far apart must two distinct\\
+greedy sequences stay?}
+
+Let $c(n)$ be the smallest number of squares needed to sum to $n$.
+Starting with $S_m(1)=m^2$, choose $S_m(n+1)$ to be the least
+integer $y>S_m(n)$ such that $c(y)=c(n+1)$.
+The \href{https://oeis.org/A159629}{conjecture of Shevelev} asks
+whether $S_j$ eventually agrees with $S_2$ for every $j>2$.
+
+\begin{theorem}\label{sep}
+Fix $j>m\ge1$ and write $D(n)=S_j(n)-S_m(n)$. Either $D(n)=0$
+for all sufficiently large $n$, or both of the following hold.
+\begin{enumerate}
+\item Given $\delta>0$, there exists $b>0$ such that for large $X$,
+\[
+ \#\{1\le n\le X:D(n)< b\sqrt{\log X}\}<\delta X.
+\]
+\item For every $0<\alpha<2$, the set
+$\{n:D(n)\ge\alpha\sqrt n\}$ contains the first $\lfloor e k\rfloor+1$ indices
+of every sufficiently late square interval $[k^2,(k+1)^2)$
+for some $e>0$. In particular it has positive lower density.
+\end{enumerate}
+\end{theorem}
+
+Consequently, eventual agreement of a given pair is equivalent to
+\[
+ \liminf_{X\to\infty} X^{-3/2}\sum_{n\le X}D(n)=0 .
+\]
+Indeed, in the second case a positive proportion of the indices
+up to $X$ have gaps of order at least $\sqrt X$.
+The first part also excludes gaps $o(\sqrt{\log n})$ along any set
+of positive upper density in that case. These criteria do not decide
+which case occurs for any new seed. The proof is in ordinary
+mathematics and has not been formalized in Lean.
+
+\heading{1. Labels and embeddings}
+Write $\sums$ for the positive integers that are sums of two
+integer squares, including squares. The input labels $1,2$ occur
+on $\sums$. Elsewhere the label is determined by the binary word
+\[
+ \lab(n)=\mathbf1_{\{c(n)=4\}}=
+ \mathbf1_{\{n=4^u(8t+7),\ u,t\ge0\}},
+\]
+by Legendre's and Lagrange's theorems. We will prove that any
+stretch of $\lab$ can be read in order from nearly the same number
+of positions anywhere else. We use this to control how much
+two sequences can approach each other between visits to $\sums$.
+
+One has $c(4n)=c(n)$, by the square, two-square and three-square
+criteria. Hence the recursive minima exist. If $C$ is a power of
+$4$ with $C\ge j^2$, induction using the candidate $C(n+1)$ gives
+$n\le S_m(n)\le S_j(n)\le Cn$. The middle inequality follows
+because increasing a cutoff cannot decrease the next minimum.
+A single meeting implies permanent agreement.
+
+\newpage
+\heading{2. Matching the binary word}
+
+\begin{theorem}\label{binary}
+Uniformly for all starting positions $x,y\ge1$, the word of length
+$h$ starting at $x$ in $\lab$ is a subsequence of the word starting
+at $y$ of length
+\[
+ h+\left(\frac{10}{3}+o(1)\right)\frac{h}{\log_4 h}.
+\]
+The uniform order $h/\log h$ of the extra length cannot be improved.
+\end{theorem}
+
+\begin{proof}
+Start the target at $y$ or $y+1$, choosing the one of the same
+parity as $x$. At each match advance both positions by one.
+At each mismatch advance the target alone by two. The offset
+has the form $2i$, with $i$ an integer that increases by one
+at each mismatch. In any finite initial segment of the procedure
+the mismatches are therefore a list
+\[
+ t_i,\quad t_i+2i\qquad (i_0\le i\le i_1),
+\]
+with $t_i$ nondecreasing and $\lab(t_i)\ne\lab(t_i+2i)$.
+We bound the length of any such list with all $t_i$ in the
+input stretch.
+
+If $Q$ is a power of $4$ and $Q\mid i$, then $Q\mid t_i$.
+Indeed for $4^u\mid t_i$, $4^{u+1}\nmid t_i$ and $4^u<Q$,
+adding $2i$ leaves $t_i/4^u$ unchanged modulo $8$ after
+division by $4^u$. In particular the two labels would agree.
+Thus restricting to indices $Qi$ and dividing the positions
+by $Q$ gives another list of mismatches, with positions
+$t_{Qi}/Q$ and $t_{Qi}/Q+2i$, because $\lab(Qn)=\lab(n)$.
+
+Suppose successive first positions in a list differ by at least
+$a\ge0$. We choose $Q=Q(a)$ so that in the divided list this
+minimum difference increases to $a+1$. The difference there is
+at least $a$. Equality would require each of the $Q$ intervening
+increments in the original list to be exactly $a$. Thus for some
+multiples $s,t$ of $Q$ we would have
+\[
+ \lab(s+ia)\ne\lab(t+i(a+2))\qquad (0\le i\le Q).
+\]
+The following choices rule this out.
+\begin{itemize}
+\item For $a=0$ take $Q=64$. The first label is constant, whereas
+$\lab(t+2)=0$ and $\lab(t+28)=1$.
+\item For $a>0$ take $Q=4^{1+\max(v_4(a),v_4(a+2))}$, where
+$v_4(d)=\max\{u:4^u\mid d\}$. If $a$ is odd, taking $i=2$
+gives both arguments $2$ modulo $4$ and hence both labels zero.
+\item If $a>0$ is even, one step size is $2$ modulo $4$ and
+the other is $4^u v$ with $u\ge1$ and $4\nmid v$. Choose
+$i=1$ or $3$ so that $iv$ is $1$ or $2$ modulo $4$.
+The argument on that side, divided by $4^u$, is $iv$ modulo
+$4$. On the other side the argument is $2$ modulo $4$.
+Again both labels are zero.
+\end{itemize}
+
+\newpage
+Starting at $a=0$ and iterating, put $P_a=\prod_{r=0}^{a-1}Q(r)$.
+Consecutive first positions retained at indices divisible by $P_a$
+differ by at least $aP_a$ before division. For $a\ge1$,
+\[
+ \log_4 P_a \le a+2+2\sum_{r=1}^{a+1}v_4(r)
+ \le a+2+\frac{2(a+1)}3 ,
+\]
+by counting multiples of all positive powers of $4$.
+There are at most $1+h/(aP_a)$ retained indices. Since the
+original indices are consecutive, their number is at most
+$2P_a+h/a$, also if no index is retained. This bound on every
+finite list guarantees termination. Taking
+\[
+ a=\left\lfloor\frac35\left(\log_4 h-2\log_4\log h\right)\right\rfloor
+\]
+gives $P_a\ll h/(\log h)^2$ as $h\to\infty$. Each mismatch
+costs two target positions, with at most one lost initially.
+This proves the upper bound.
+
+For the order of the lower bound take $x=1$, $y=2$ and target
+length $h+B$. Any embedding uses positive nondecreasing offsets
+$d\le B+1$. If $d=4^u v$ and $4\nmid v$, at least one of
+$7+v$, $7-v$ is nonzero modulo $4$. Accordingly take the input
+or its translate to be $7\cdot4^u$ modulo $8\cdot4^u$.
+The other has label zero. Thus any one offset lasts fewer than
+$8\cdot4^u$ places. There are at most $(B+1)/4^u$ such offsets
+for a fixed $u$. Summing gives $h\ll (B+1)\log(2+B)$, proving
+the lower bound.
+\end{proof}
+
+\heading{3. Matching inputs outside the two-square set}
+
+\begin{lemma}\label{stretch}
+If $n+1,\ldots,n+h$ are outside $\sums$, then uniformly in $n,m$,
+\[
+ S_m(n+h)-S_m(n)\le h+O\big(h/\log\log(10+h)\big).
+\]
+\end{lemma}
+\begin{proof}
+In any interval of $r$ consecutive positive integers the count
+of $\sums$ is $O(r/\sqrt{\log(2+r)})$ by Lemma~\ref{sieve} below.
+For large $h$ partition the $h$ positions just after $S_m(n)$
+into blocks of length $H=\lfloor(\log h)^{1/4}\rfloor$.
+Discard the final incomplete block and every block containing
+a member of $\sums$. This loses $O(H+Hh/\sqrt{\log h})$ positions.
+Read successive portions of the input from the retained blocks.
+By Theorem~\ref{binary}, each block can accommodate
+$H-O(H/\log H)$ consecutive input positions, or all that remain
+if fewer. Binary matches here preserve $c$ because both sides
+are outside $\sums$.
+
+At most $O(h/\log\log h)$ inputs remain. Each takes at most
+eight further positions, since numbers $3$ and $7$ modulo $8$
+have labels $3$ and $4$, respectively. This also handles small
+$h$. The greedy recursion never exceeds the constructed match,
+by induction on the number of positions read.
+\end{proof}
+
+\newpage
+\heading{4. Spacings of sums of two squares}
+
+\begin{lemma}\label{sieve}
+Uniformly for intervals $I$ of $r\ge2$ consecutive positive integers
+and integers $T\ge1$,
+\[
+ \#(I\cap\sums)\ll \frac r{\sqrt{\log r}},\qquad
+ \sum_{1\le d\le T}\#\{n\in I:n,n+d\in\sums\}\ll\frac{rT}{\log r}.
+\]
+\end{lemma}
+\begin{proof}
+For each prime $p\equiv3\bmod4$, forbid the residues of $n$ with
+$v_p(n)=1$, which have density $a_p=(p-1)/p^2$ modulo $p^2$.
+For pairs additionally forbid $v_p(n+d)=1$ when $p\nmid d$.
+In this case the two sets of residues are disjoint. By the
+two-square theorem every counted input survives. Write $g(p)$
+for the forbidden density, either $a_p$ or $2a_p$.
+
+Use the fundamental lemma of sieve theory
+\cite[Lemma 17 and Corollary 19]{tao} with level $P=r^{1/4}$
+and cutoff $z=P^{1/s}$ for a sufficiently large absolute $s$.
+Indeed, $V(t)=\prod_{p<t,\ p\equiv3\bmod4}(1-g(p))$ satisfies
+$V(w)/V(t)\ll\log t/\log w$ for $2\le w\le t$, by Mertens'
+estimate in progressions and $1-2a_p\ge(1-1/p)^2$.
+For a squarefree product $q$ of these primes the simultaneous
+forbidden count is $r\prod_{p\mid q}g(p)+O(q^2)$ by counting
+residue classes modulo $q^2$. Thus the upper sieve gives at most
+$2r V(z)+O(P^3)$ survivors.
+
+For singles $V(z)\ll1/\sqrt{\log z}$. For pairs the product
+with all factors $1-2a_p$ is $O(1/\log z)$, since
+$(1-2a_p)/(1-1/p)^2=1+O(p^{-2})$.
+At $p\mid d$ the correction factor is at most $(1-1/p)^{-1}$.
+The total correction is bounded by $d/\varphi(d)$, whose sum
+over $d\le T$ is $O(T)$ by expanding the product and bounding
+the sum by $T\prod_p(1+1/(p(p-1)))$. This proves both estimates
+for large $r$. Bounded $r$ follow by enlarging the constants.
+\end{proof}
+
+\heading{5. Separation at almost all indices}
+
+Write $f=S_m$, $g=S_j$, and suppose they never meet.
+Let $\lambda=\sqrt{\log X}$. At any $t\in\sums$ the two images
+are distinct members of $\sums$. The number of such $t\le X$
+with $D(t)<2b\lambda$, for fixed $0<b<1$, is
+$O_C(bX/\lambda)$ by Lemma~\ref{sieve} on $[1,CX]$,
+since the first image is injective.
+
+For $t\in\sums$ write $G_t$ for the gap to the next member.
+Plaksin \cite[Theorem 1]{plaksin} gives
+$\sum_{t\le X,\,t\in\sums}G_t^p\ll_p X\lambda^{p-1}$
+for any fixed $1<p<2$. By H\"older's inequality, the intervals
+$[t,t+G_t)$ starting at the close pairs above thus cover
+$O_{C,p}(b^{1-1/p}X)$ indices. Those with $G_t>A\lambda$
+cover $O_p(A^{1-p}X)$ indices by the same moment bound.
+
+On every other interval, Lemma~\ref{stretch} gives
+$D(n)\ge D(t)-o_A(\lambda)\ge b\lambda$ for large $X$,
+since $g$ advances by at least $n-t$ and $f$ by at most
+$n-t+o_A(\lambda)$. First letting $X$ grow, then letting $A$
+grow, bounds the upper limiting proportion of small gaps
+by $O_{C,p}(b^{1-1/p})$. This proves the first assertion.
+
+\newpage
+\heading{6. A uniform bound between square inputs}
+
+We now control movement over a single stretch with no square
+input. This bound also works when the seed varies.
+
+\begin{lemma}\label{advance}
+Fix $1/3<\sigma<1/2$. Suppose the inputs $n+1,\ldots,n+h$
+contain no square, $y\ge n$, and the greedy match starts at $y$
+at time $n$. For $n,y\ge1$ the next $h$ steps advance by at most
+\[
+ C_\sigma\max(h,y^\sigma).
+\]
+The constant is independent of $n,h,y$.
+\end{lemma}
+\begin{proof}
+Write $M=\max(h,\lceil y^\sigma\rceil)$,
+$\lambda=\sqrt{\log y}$ for large $y$.
+As $h\le 2\sqrt n+1$ we have $M=O(\sqrt y)$.
+In a target interval $(y,y+L]$, $L=\lceil A M\rceil$
+for a fixed $A\ge1$, we first find $\gg_\sigma L/\lambda$
+nonsquare sums of two squares, with constant independent of $A$.
+The threshold for $y$ may depend on $A$.
+
+Count Gaussian integers of norm in $(y,y+L]$. For each
+prime $p\equiv1\bmod4$ choose one Gaussian prime $\pi_p$
+of norm $p$ and forbid divisibility by $\pi_p$.
+For a squarefree product $q$ of these primes, simultaneous
+divisibility amounts to multiplying a Gaussian integer by
+$\prod_{p\mid q}\pi_p$. The circle estimate
+$\#\{z\in\mathbb Z[i]:|z|\le R\}=\pi R^2+O(1+R^{2/3})$
+\cite{circle} gives simultaneous count
+$\pi L/q+O(1+y^{1/3}q^{-1/3})$, using $y+L\le2y$.
+
+Use the lower sieve of Section~4 with level
+$P=y^{\sigma-1/3}$, cutoff $z=P^{1/s}$ and forbidden densities
+$1/p$ at the selected primes. Mertens' estimate in progressions
+gives the required ratio bound and a surviving fraction
+$\gg_\sigma1/\lambda$. The error sum
+$O(P+y^{1/3}P^{2/3})$ is $o(L/\lambda)$.
+At each norm the multiplicity of survivors is bounded in terms of
+$\sigma$ alone. Indeed, up to a unit, factorization in $\mathbb Z[i]$
+leaves freedom only at split primes $p\ge z$. For an exponent $e$
+there are $e+1\le2^e$ choices. Their exponents sum to at most
+$\log(2y)/\log z=O_\sigma(1)$. Discarding the $O_A(1)$
+perfect squares leaves the claimed supply.
+
+By Lemma~\ref{sieve}, deleting both endpoints of all pairs
+at distance at most $\eta\lambda$ removes $O_\sigma(\eta L/\lambda)$
+terms. Choose a small fixed $\eta>0$ to retain at least
+$c_\sigma L/\lambda$ separated points of label $2$.
+
+The input requests label $2$ at most $N\ll_\sigma M/\lambda$
+times, by the same sieve on an interval of length $M$.
+Each of these steps can pass at most one retained point,
+including the landing point. All other steps have length at most
+eight and form at most $N+1$ stretches. They can pass at most
+$N+1+8h/(\eta\lambda)$ retained points. Choose $A$ large enough
+that this combined upper bound is less than $c_\sigma L/\lambda$
+for all large $y$. The walk must then stop before $y+L$.
+Bounded $y$ allow only finitely many cases.
+\end{proof}
+
+\newpage
+\heading{7. Consequences at square inputs}
+
+Write $R_m(k)=\sqrt{S_m(k^2)}$, a positive integer.
+Since the walk is strictly increasing, $R_m(k)\ge m+k-1$.
+The following bound controls the whole family.
+
+\begin{theorem}\label{uniform}
+There is an absolute constant $A$ such that, for all $m,k\ge1$,
+\[
+ m+k-1\le R_m(k)\le\max(m+k-1,Ak).
+\]
+In particular $S_m(k^2)=(m+k-1)^2$ whenever $m-1\ge(A-1)k$.
+There is also an absolute bound on $R_m(k+1)-R_m(k)$.
+\end{theorem}
+\begin{proof}
+Fix $\sigma=5/12$ and let $r=R_m(k)$. By Lemma~\ref{advance},
+the $2k$ interior inputs advance by at most
+$C_\sigma\max(2k,r^{2\sigma})$.
+Afterwards the walk takes the first square strictly above its
+current position. Since $k\le r$ and $2\sigma<1$,
+the advance before the square is $O(r)$, so that the increment
+in the root is bounded by an absolute constant $J$.
+
+Choose $A\ge J$ sufficiently large that whenever $r\ge Ak$,
+\[
+ C_\sigma\max(2k,r^{2\sigma})<2r+1.
+\]
+In this case the next root is exactly $r+1$.
+Otherwise it is at most $r+J\le A(k+1)$.
+Starting at $R_m(1)=m$, induction proves the upper bound.
+\end{proof}
+
+\textbf{A gap persists after every square with distinct outputs.}
+Take $j>m\ge1$, and fix $0<\alpha<2$.
+There are $e>0$ and $k_0$, both depending only on $\alpha$,
+such that for $k\ge k_0$,
+\[
+ R_j(k)>R_m(k)\quad\Longrightarrow\quad
+ D(k^2+h)\ge\alpha\sqrt{k^2+h}
+ \quad(0\le h\le e k).
+\]
+Indeed put $r=R_m(k)$ and $C=C_{5/12}$.
+At the square $D(k^2)\ge2r+1$. For $0\le h\le e k$, $e<1$,
+Lemma~\ref{advance} gives
+\[
+ D(k^2+h)\ \ge\ 2r+1-C\max(e k,r^{5/6}).
+\]
+Choose $0<\beta<2-\alpha$ and $e<\min(1,\beta/C)$.
+For all large $k$ the right side is at least
+$(2-\beta)r+1\ge\alpha(k+1)$, uniformly since $r\ge k$.
+
+In the absence of a meeting the premise holds at every square.
+The indicated prefixes then occupy a positive lower density
+(at least $e/2$), by summing their lengths. This proves the
+second part of Theorem~\ref{sep}. Even if a first meeting occurs,
+the prefix bound still rules out a first meeting at any of
+$k^2+1,\ldots,k^2+\lfloor e k\rfloor$ for $k\ge k_0$.
+
+\newpage
+\heading{8. How much can labels 3 and 4 cost?}
+
+Consider any finite stretch of inputs $n+1,\ldots,n+h$.
+Start at a positive integer $f(n)$ and follow the greedy recursion
+for these $h$ steps. Write $T=f(n+h)-f(n)$ and
+\[
+ B_{34}=\sum_{\substack{n<i\le n+h\\i\notin\sums}}
+              (f(i)-f(i-1)-1).
+\]
+
+\begin{theorem}
+Uniformly over all such stretches and starting positions,
+\[
+ B_{34}\le\left(\frac{20}{3}+o(1)\right)
+                 \frac{T}{\log_4\log T}\qquad(T\to\infty).
+\]
+\end{theorem}
+\begin{proof}
+For each maximal stretch $a+1,\ldots,b$ of inputs outside $\sums$,
+retain the corresponding interval $(f(a),f(b)]$ of target positions.
+Within these intervals, $B_{34}$ counts the positions skipped by
+the greedy recursion. There are $O(T/\sqrt{\log T})$ intervals,
+since each intervening input in $\sums$ maps to a distinct target
+in $\sums$, and Lemma~\ref{sieve} bounds their count.
+
+Partition each retained interval into blocks of
+$H=\lfloor\sqrt{\log T}/(\log\log T)^2\rfloor$ consecutive
+positions, with a possible shorter block at the end.
+Discard the last block of each interval, even when full.
+Also discard blocks containing any member of $\sums$.
+The total discarded length is $O(HT/\sqrt{\log T})$,
+again by Lemma~\ref{sieve}.
+
+Fix $\epsilon>0$ and put
+$p=\lfloor H-(10/3+\epsilon)H/\log_4 H\rfloor$.
+By Theorem~\ref{binary}, for large $T$ each remaining block
+can match any $p$ consecutive requests outside $\sums$.
+At the start of such a block, consider the still unserved
+requests in the current stretch. If there were fewer than
+$p$, the greedy walk would complete the stretch by the end
+of this block, contradicting the presence of a later block.
+Thus at least $p$ positions in this block are used. Summing
+over at most $T/H$ blocks and allowing all discarded positions
+to be skipped gives
+\[
+ B_{34}\le (10/3+\epsilon)T/\log_4 H
+            +O(T/H+HT/\sqrt{\log T}).
+\]
+Now $\log_4 H\sim\tfrac12\log_4\log T$. Let $\epsilon$ tend to zero.
+\end{proof}
+
+In particular, on the $2k$ inputs strictly between $k^2$ and
+$(k+1)^2$, let $B_2$ count skips at label $2$. Then
+$T=2k+B_2+B_{34}=(2k+B_2)(1+O(1/\log\log k))$.
+Any order-$k$ excess in a traversal of length $O(k)$ thus
+comes to leading order from waits for label $2$. Near a
+boundary between successive target squares the smaller
+correction can still determine which square is chosen.
+
+\begin{thebibliography}{9}\small
+\bibitem{tao} T.~Tao,
+\href{https://terrytao.wordpress.com/2015/01/21/254a-notes-4-some-sieve-theory/}
+{Some sieve theory}, 254A, Notes 4.
+\bibitem{plaksin} V.~A.~Plaksin,
+\href{https://www.mathnet.ru/eng/im1322}{The distribution of numbers
+representable as a sum of two squares}, Math. USSR-Izv. 31 (1988).
+\bibitem{circle} E.~Waxman and N.~Yesha,
+\href{https://doi.org/10.1007/s00605-024-01983-x}
+{On the number of lattice points in thin sectors}, introduction.
+\end{thebibliography}
+\end{document}

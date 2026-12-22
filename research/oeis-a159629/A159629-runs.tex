@@ -1,0 +1,453 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor}
+\definecolor{ink}{HTML}{144E65}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={A lower bound for the displacement in OEIS A159629}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\sums}{\mathcal S}
+\newcommand{\heading}[1]{\section*{\color{ink}#1}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\E}{\mathbb E}
+\setlength{\parskip}{3pt}
+\raggedbottom
+\begin{document}
+\noindent{\small\bfseries\color{ink} OEIS A159629 \hfill PARTIAL RESULT}
+\par\medskip
+\noindent{\LARGE\bfseries A lower bound for the displacement\\
+of a square-seeded sequence}
+\par\medskip
+
+Let $c(n)$ be the fewest squares of integers that sum to $n$.
+For $m\ge2$ put $S_m(1)=m^2$. At each index $n>1$ let $S_m(n)$
+be the smallest integer greater than $S_m(n-1)$ with label $c(n)$.
+The \href{https://oeis.org/A159629}{conjecture of Shevelev} says
+that each $S_m$ eventually agrees with $S_2$.
+
+We prove $S_m(n)-n\gg n/\log\log n$ uniformly in $m\ge2$.
+This improves the $n/\sqrt{\log n}$ lower bound in the companion
+note \emph{When do the square-seeded sequences agree?}
+It does not separate $S_m$ from $S_2$. Section~7 gives two
+estimates on sums of two squares that together would disprove
+the conjecture. Both estimates are open. The arguments in
+this note have not been formalized in Lean.
+
+\begin{theorem}\label{thm}
+Put $I_k=\{k^2+1,\ldots,k^2+2k\}$ and suppose $f:I_k\to\mathbb N$
+is strictly increasing, with $c(f(n))=c(n)$ and
+$1\le f(n)-n\le20k^2$ on $I_k$. Uniformly in $f$ as $k\to\infty$,
+the number of integers skipped between its first and last values satisfies
+\[
+ B:=f(k^2+2k)-f(k^2+1)-(2k-1)\gg\frac{k}{\log\log k}.
+\]
+\end{theorem}
+
+\heading{1. Strategy}
+Write $\sums=\{x^2+y^2:x,y\in\mathbb Z\}$. On $I_k$ every member
+of $\sums$ has label $2$, so a match takes it to another member.
+The offset $d(n)=f(n)-n$ is nondecreasing and takes each value on
+one consecutive run. Legendre's three-square theorem bounds the
+length of a run in terms of the power of $4$ dividing its offset.
+This bound is effective if a positive fraction of the inputs lie in
+runs of length at most a power of $\log k$.
+
+To prove this, partition $I_k$ into blocks of length
+$r=\lceil(\log k)^A\rceil$ for a large fixed $A$. In most blocks,
+uniformly in the choice of offset $d$, very few inputs $n$ have
+both $n,n+d\in\sums$. A sieve using primes greater than $r$
+gives a nonnegative weight on the inputs. Its short averages
+concentrate simultaneously on many arithmetic progressions.
+A second sieve can then use small primes on both $n$ and $n+d$.
+In particular, the exception set of blocks does not depend on $d$.
+This is needed because the runs can adapt to the labels.
+
+All logarithms are natural. Constants in $\ll,\gg,\asymp$ are
+absolute unless a dependence is indicated. Thresholds on $k$
+may depend on $A$ once it is fixed.
+
+\heading{2. Sieve estimates and a supply of labels}
+Here is the form of the fundamental lemma of sieve theory we use
+\cite[Lemma 17 and Corollary 19]{tao}. For primes $p<z$ let $E_p$
+denote forbidden events of model probability $0\le g(p)<1$. Put
+$E_q=\bigcap_{p\mid q}E_p$ and $g(q)=\prod_{p\mid q}g(p)$ for
+squarefree products $q$ of the selected primes, with $E_1$ the
+whole space and $g(1)=1$. Set $V(t)=\prod_{p<t}(1-g(p))$, omitting
+unused primes. Suppose
+\[
+ V(w)/V(t)\le C_0(\log t/\log w)^\kappa
+ \qquad(2\le w\le t\le z).
+\]
+For an absolute choice of $s$ sufficiently large in terms of
+$C_0,\kappa$, take $z=D^{1/s}$. There are combinatorial coefficients
+$|\lambda_q^\pm|\le1$, supported on the above products $q\le D$,
+such that pointwise
+\[
+ \sum_q\lambda_q^-\ind_{E_q}\ \le\
+ \ind_{\bigcap_{p<z} E_p^c}\ \le\
+ \sum_q\lambda_q^+\ind_{E_q},
+\qquad
+ \sum_q\lambda_q^- g(q)\ge V(z)/2,\quad
+ \sum_q\lambda_q^+ g(q)\le2V(z).
+\]
+The pointwise inequalities can be summed with any nonnegative weights.
+
+Mertens' estimate for either reduced class $a\bmod4$ gives
+\[
+ \prod_{\substack{p<t\\p\equiv a\bmod4}}(1-1/p)
+ \asymp(\log t)^{-1/2}\qquad(t\ge2)
+\]
+by \cite{williams}. We use $g(p)=1/p$ on split primes $p\equiv1\bmod4$
+or $g(p)\in\{0,a_p,2a_p\}$ on inert primes $p\equiv3\bmod4$, where
+$a_p=(p-1)/p^2$. Since $1-2a_p\ge(1-1/p)^2$, the ratio hypothesis
+holds with $\kappa=1$ and a common $C_0$. Fix one $s$ for all the sieves.
+
+\begin{lemma}\label{supply}
+For sufficiently large $k$, one has
+$\#(I_k\cap\sums)\ge c_0 k/\sqrt{\log k}$ for an absolute $c_0>0$.
+\end{lemma}
+\begin{proof}
+Count Gaussian integers $\alpha$ of norm in $I_k$.
+For each split prime $p$ choose a Gaussian prime $\pi_p$ of norm $p$
+and forbid $\pi_p\mid\alpha$. For a squarefree product $q$ of such
+primes, divisibility by all the chosen factors means
+$\alpha=(\prod_{p\mid q}\pi_p)\beta$ for $\beta\in\mathbb Z[i]$.
+The classical circle estimate
+$\#\{\beta:|\beta|\le R\}=\pi R^2+O(1+R^{2/3})$ \cite{circle}
+therefore gives
+\[
+ \#E_q=2\pi k/q+O(1+k^{2/3}q^{-1/3}).
+\]
+Take $D=k^{1/4}$ and use the lower sieve.
+The total error is $O(D+k^{2/3}D^{2/3})=O(k^{5/6})$,
+so there are $\gg k/\sqrt{\log k}$ surviving Gaussian integers.
+
+At a given norm, unique factorization fixes the contributions from
+inert primes and the prime above $2$. For split $p<z$ only
+$\overline{\pi_p}$ is allowed. Each split $p\ge z$ with exponent $e$
+in the norm affords $e+1\le2^e$ choices. The sum of these exponents
+is at most $\log(k^2+2k)/\log z\le12s$ for $k\ge2$.
+Including units gives at most $4\cdot2^{12s}$ survivors per norm.
+\end{proof}
+
+\heading{3. A weight with concentrated short averages}
+Take $A\ge20$ fixed for now, $r=\lceil(\log k)^A\rceil$,
+$D=k^{1/10}$ and $z=D^{1/s}$. For sufficiently large $k$,
+$r<z$. At each inert prime $r<p<z$ forbid $v_p(n)=1$,
+where $v_p$ is the prime exponent. A sum of two squares is never
+forbidden, since $p\mid x^2+y^2$ implies $p\mid x,y$.
+Use $g(p)=a_p$ and define
+\[
+ W(n)=\sum_{q\le D}\lambda_q^+
+        \prod_{p\mid q}(\ind_{p\mid n}-\ind_{p^2\mid n})
+     =\sum_{b\le D^2}w_b\ind_{b\mid n}.
+\]
+Here $|w_b|\le1$ since the distinct primes dividing $b$ determine $q$
+and their exponents determine a unique term in the expansion.
+Every prime factor of any $b$ with $w_b\ne0$ exceeds $r$.
+Pointwise $W\ge\ind_{\sums}\ge0$. Its mean over a full period is
+\[
+ \mu=\sum_{b\le D^2}w_b/b
+    =\sum_{q\le D}\lambda_q^+g(q)
+    \ll \sqrt{\log r/\log k}.
+\]
+This uses $(1-a_p)/(1-1/p)=1+O(p^{-2})$ and Mertens' estimate.
+
+\begin{lemma}\label{variance}
+Let $x$ be uniform on any interval of $2k$ consecutive positive
+integers. For $1\le h\le r$ and $1\le L\le r$,
+\[
+ \E_x\left|\sum_{i=0}^{L-1}(W(x+ih)-\mu)\right|^2
+ \ll L(\log k)^3 + L^2 D^4/k .
+\]
+\end{lemma}
+\begin{proof}
+Expand the square using centered indicators
+$\ind_{b\mid x+ih}-1/b$. For a pair of indices $i,j$ and divisors
+$b,e$ of nonzero weight put $u=\gcd(b,e)$. Since $(h,u)=1$,
+the Chinese remainder theorem gives the expected product of the
+two centered indicators as
+\[
+ \frac{u\ind_{u\mid i-j}-1}{be}+O(1/k).
+\]
+Indeed the two congruences are compatible exactly when $u\mid i-j$,
+and then form one class modulo $be/u$. Each single congruence also
+has probability within $O(1/k)$ of its full-period mean.
+There are $L^2/u+O(L)$ compatible pairs $(i,j)$, by counting $j$
+for each $i$. Thus the sum of the main terms has absolute value
+$O(Lu/(be))$ for fixed $b,e$. Apply
+\[
+ \sum_{b,e\le D^2}\frac{\gcd(b,e)}{be}
+ \le\sum_{u\le D^2}\frac1u
+     \left(\sum_{v\le D^2/u}\frac1v\right)^2
+ \ll(\log k)^3
+\]
+and sum the finite-interval errors over at most $L^2D^4$ terms.
+\end{proof}
+
+Call a block $J=[x,x+r-1]\cap\mathbb Z$ good if for every integer
+$1\le h\le r^{1/10}$ and every residue $a\bmod h$,
+\[
+ \left|\sum_{\substack{n\in J\\ n\equiv a\bmod h}} W(n)
+ -\mu\,\#\{n\in J:n\equiv a\bmod h\}\right|\le r^{3/4}.
+\]
+For each $h$ index the progressions by their initial position $x+j$,
+$0\le j<h$, so their lengths depend only on $h,j$, even when $x$
+varies. Applying Lemma~\ref{variance} on the translated intervals
+$I_k+j$ and summing the Chebyshev bounds over $O(r^{1/5})$
+progressions gives a proportion of bad starts in $I_k$ of at most
+\[
+ O\big(r^{-3/10}(\log k)^3+r^{7/10}D^4/k\big)
+ =o\big((\log k)^{-1/2}\big).
+\]
+Choose one congruence class of starts modulo $r$ and retain the
+full blocks inside $I_k$. Averaged over all $r$ choices, the
+total length of bad full blocks is at most the number of bad
+starts in $I_k$. Fix a choice attaining at most this average.
+The bad blocks and the uncovered ends of length at most $2r$
+together contain $o(k/\sqrt{\log k})$ integers.
+
+\heading{4. All offsets on a good block}
+\begin{lemma}\label{good}
+On each good block $J$ and for all $1\le d\le20k^2$,
+\begin{align*}
+ \#(J\cap\sums)&\le C_1 r/\sqrt{\log k},\\
+ \#\{n\in J:n,n+d\in\sums\}&\le C_2 r/\sqrt{A\log k}
+\end{align*}
+for absolute $C_1,C_2$ independent of $A$ and all sufficiently
+large $k$ depending on $A$.
+\end{lemma}
+\begin{proof}
+Use a second upper sieve, of level $D_0=r^{1/20}$, with
+$z_0=D_0^{1/s}$. At each inert $p<z_0$ forbid $v_p(n)=1$.
+In the pair estimate, when $p\nmid d$ also forbid $v_p(n+d)=1$.
+These two events are disjoint when both are used. Their union
+has density $g(p)$ equal to $a_p$ or $2a_p$ as appropriate.
+For squarefree $q\le D_0$, the joint event $E_q$ occupies exactly
+$q^2g(q)$ classes modulo $q^2\le r^{1/10}$. Goodness gives
+\[
+ \sum_{n\in J\cap E_q}W(n)=\mu r g(q)+O\big(q^2(r^{3/4}+\mu)\big).
+\]
+Summing with the upper sieve coefficients bounds either desired
+count by $2\mu r V(z_0)+O(r^{9/10})$. This is valid since $W$
+is nonnegative everywhere and at least one on every counted input.
+
+For single norms, $V(z_0)\ll(\log r)^{-1/2}$. For pairs, the
+product with all local factors $1-2a_p$ is $\ll1/\log r$ since
+$(1-2a_p)/(1-1/p)^2=1+O(p^{-2})$. The change for $p\mid d$
+multiplies the product by at most $(1-1/p)^{-1}$ at that prime.
+Uniformly in $d$,
+\[
+ \prod_{\substack{p\mid d\\p\equiv3\bmod4}}(1-1/p)^{-1}
+ \ll \sqrt{\log\log k}.
+\]
+Indeed use Mertens' estimate up to $\log k$. There are
+$O(\log k)$ larger prime divisors, each contributing $O(1/\log k)$
+to the logarithm of the product. Hence the pair estimate follows
+from $\mu\ll\sqrt{\log r/\log k}$ and
+$\log r\ge A\log\log k$. In both estimates
+$r^{9/10}=o(r/\sqrt{A\log k})$ for fixed $A\ge20$.
+\end{proof}
+
+\heading{5. Counting short runs}
+\begin{proof}[Proof of Theorem~\ref{thm}]
+Fix $A\ge20$ large enough that $2C_2/\sqrt A<c_0/4$, with
+constants from Lemmas~\ref{supply} and~\ref{good}.
+Call a run long if its length exceeds $r^2$. There are at most
+$2k/r^2$ long runs. Discard blocks meeting a long run without lying
+wholly in that run, losing at most $4k/r=o(k/\sqrt{\log k})$
+integers. Discard also bad blocks and uncovered ends as in Section~3.
+
+On each remaining block within a long run the offset $d$ is constant.
+All input norms there must give pairs of norms at shift $d$.
+By Lemma~\ref{good} these blocks together contain at most
+$2C_2 k/\sqrt{A\log k}$ input norms. Hence by Lemma~\ref{supply}
+at least $c_0 k/(2\sqrt{\log k})$ norms are in the remaining
+good blocks entirely covered by short runs. The single-norm bound
+in Lemma~\ref{good} shows that these blocks have total length
+at least $c_0 k/(2 C_1)$.
+
+To bound short-run length from above, write $d=4^u v$ with
+$4\nmid v$. By Legendre's three-square and Lagrange's four-square
+theorems, label $4$ occurs exactly on $4^a(8b+7)$ for $a,b\ge0$.
+If $4\nmid 7+v$, take $n\equiv7\cdot4^u\bmod 8\cdot4^u$.
+Then $n$ has label $4$ and $n+d$ does not. Otherwise
+$4\nmid 7-v$, and the reversed mismatch occurs when
+$n+d\equiv7\cdot4^u\bmod 8\cdot4^u$.
+Thus a run of offset $d$ has length $<8\cdot4^u$.
+
+Group short runs of length $l$ by $4^j\le l<4^{j+1}$.
+Then $Q_j=4^{\max(0,j-1)}$ divides each offset in group $j$.
+Since the offsets are monotone and span an interval of length $B$,
+there are at most $1+B/Q_j$ runs in that group. The total length
+of short runs is therefore at most
+\[
+ \sum_{0\le j\le\log_4(r^2)}4^{j+1}(1+B/Q_j)
+ \ll r^2+B\log r.
+\]
+Combining with the lower bound and using $r^2=o(k)$,
+$\log r\ll_A\log\log k$ proves the theorem.
+\end{proof}
+
+\heading{6. Growth and the remaining question}
+One has $c(4n)=c(n)$. Doubling the square roots gives one inequality.
+Conversely, a representation of $4n$ by at most three squares uses
+only even roots by reduction modulo four. If four squares are
+needed, Lagrange's theorem gives $c(n)\le4$.
+Thus the recursive minima exist by scaling the input by arbitrarily
+large powers of four. Induction gives $S_2(n)\le4n$ and
+$S_m(n)\ge S_2(n)$ for $m\ge2$.
+
+The displacement $S_2(n)-n$ is nondecreasing, starts at $3$, and
+is at most $3n$. Apply Theorem~\ref{thm} on the disjoint $I_k$ with
+$\sqrt n/3\le k\le\sqrt n/2$. The sum of the increases across
+their interiors gives
+\[
+ S_m(n)-n\ \ge\ S_2(n)-n\ \gg\ n/\log\log n.
+\]
+The bound concerns displacement from the input. It gives no
+positive lower bound on $S_m(n)-S_2(n)$.
+
+One route to a disproof would exclude a match of $I_k$ into
+$I_{2k+1}$ for all sufficiently large $k$. Indeed, choose $K$
+beyond such a threshold and let $m\ge K+2$. At square inputs
+the output square roots increase by at least one, so
+$S_m(K^2)\ge(2K+1)^2$. If $S_m(k^2)\ge(2k+1)^2$, exclusion of
+the match forces $S_m((k+1)^2)\ge(2k+3)^2$. This would keep
+$S_m(k^2)>4k^2\ge S_2(k^2)$ for all $k\ge K$.
+But a match can skip up to $2k+2$ integers inside $I_{2k+1}$.
+The theorem's lower bound is too small to exclude it.
+
+\heading{7. A conditional disproof using sums of two squares}
+We give a weaker matching test using just $\sums$ and integer
+arithmetic. It splits the cost of a match into two parts, a
+mandatory advance and a wait for the next sum of two squares.
+The two unproved estimates below control these parts separately.
+
+List $I_k\cap\sums$ in order as $x_1,\ldots,x_M$, and put
+$x_0=k^2$, $y_0=(2k+1)^2$, $g_i=x_i-x_{i-1}$ and $\lambda=2k/M$.
+Here $\lambda\asymp\sqrt{\log k}$ by Lemmas~\ref{supply}
+and~\ref{good} and the exceptional length estimate in Section~3.
+Write $v_4(d)=\max\{u:4^u\mid d\}$ and $C(d)=8\cdot4^{v_4(d)}-1$
+for $d\ge1$.
+
+For $1\le i\le M$ compute $y_i$ from $y_{i-1}$ as follows.
+\begin{enumerate}
+\item Set $D=y_{i-1}-x_{i-1}$ and find the least $b\ge0$
+with $\sum_{h=0}^b C(D+h)\ge g_i+1$.
+\item Starting after $y_{i-1}$, assign each integer $n$ strictly
+between $x_{i-1}$ and $x_i$, in order, to the next integer $t$
+outside $\sums$ satisfying this rule. If either $n$ or $t$ is
+$7$ modulo $8$, the other must be $0,4$ or $7$ modulo $8$.
+Let $w$ be one plus the last assigned integer, or $y_{i-1}+1$
+if there were no assignments.
+\item Set $z_i=\max(w,y_{i-1}+g_i+b)$ and take $y_i$ to be the
+least element of $\sums$ at least $z_i$. Record
+\[
+ A_i=z_i-y_{i-1}-g_i,\qquad E_i=y_i-z_i .
+\]
+\end{enumerate}
+The search continues even past the end of the target interval.
+The second step always terminates since large powers of four
+times $n$ lie outside $\sums$ and are $0$ modulo $8$.
+
+\begin{lemma}\label{necessary}
+If $I_k$ admits an increasing label-preserving match into
+$I_{2k+1}$, then $\sum_{i=1}^M(A_i+E_i)\le 2k+2$.
+\end{lemma}
+\begin{proof}
+Extend such a match $f$ by $f(x_0)=y_0$. Inductively assume
+$f(x_{i-1})\ge y_{i-1}$. On $[x_{i-1},x_i]$ all offsets lie
+between $D$ and $f(x_i)-x_i$. Each offset $d$ occurs on at most
+$C(d)$ inputs by Section~5. Thus $f(x_i)-x_i\ge D+b$.
+Intervening inputs have labels $3,4$ so their images lie outside
+$\sums$. By Legendre's theorem, residue $7$ forces label $4$,
+which occurs only in residues $0,4,7$. Greediness of the second
+step therefore gives $f(x_i)\ge w$. Hence $f(x_i)\ge z_i$,
+and $f(x_i)\in\sums$ implies $f(x_i)\ge y_i$.
+
+The sum in the lemma equals $y_M-x_M-(y_0-x_0)$. The offset
+$f(n)-n$ is nondecreasing and the final input $x_0+2k$
+can map no further than $y_0+4k+2$. This proves the bound.
+\end{proof}
+
+Let $Q=4^j$ be the largest power of four at most
+$\max(4,\lambda/4)$. The following statistic measures how often
+a long gap begins at an offset away from a multiple of $Q$.
+\[
+ F=\frac1M\sum_{\substack{1\le i\le M\\ g_i+1\ge9Q/4}}
+ \sin^2\!\left(\frac{\pi(y_{i-1}-x_{i-1})}{Q}\right).
+\]
+Write $\overline A$ and $\overline E$ for the averages of
+$A_i$ and $E_i$ over all $M$ steps.
+
+\begin{theorem}\label{conditional}
+The following two estimates, if both true, would refute
+the conjecture of eventual agreement.
+\[
+ \liminf_{k\to\infty} F>0,\qquad
+ \limsup_{k\to\infty}\frac{\log\lambda}{\lambda}
+                 (\lambda-\overline E)\le 0 .
+\]
+\end{theorem}
+\begin{proof}
+For a term in $F$, put $D=y_{i-1}-x_{i-1}$ as above.
+If $[D,D+b]$ contains a multiple of $Q$, then
+$\sin^2(\pi D/Q)\le\pi b/Q$ by the Lipschitz bound for sine.
+Otherwise every offset in this interval satisfies
+\[
+ C(d)=7+24\sum_{h=1}^{j-1}4^{h-1}\ind_{4^h\mid d}.
+\]
+Counting at most $1+b/4^h$ multiples of $4^h$ gives
+\[
+ 9Q/4\le g_i+1\le \sum_{d=D}^{D+b} C(d)
+ \le 2Q-1+(6j+1)b .
+\]
+Thus $b\ge Q/(28j)$ in this case. Since $A_i\ge b$,
+both cases give $\overline A\ge QF/(28j)$ after averaging.
+
+Eventually $\lambda/16<Q\le\lambda/4$ and $j\asymp\log\lambda$.
+The first estimate would give $\overline A\gg\lambda/\log\lambda$.
+The second would allow only an $o(\lambda/\log\lambda)$ shortfall
+of $\overline E$ below $\lambda$. It would follow that
+$M(\overline A+\overline E)>2k+2$ for every sufficiently large
+$k$. Lemma~\ref{necessary} and Section~6 finish the argument.
+\end{proof}
+
+\noindent\textbf{Sample computations.}
+The accompanying Python script enumerates $\sums$ directly.
+The entries in the last column are exact integers.
+Here $Q=4$ throughout.
+\[
+\begin{array}{r|rrrr|r}
+ k&\lambda&\overline E&\overline A& F&\sum_i(A_i+E_i)\\ \hline
+ 10^3&4.785&3.550&2.045&0.063&2\,339\\
+ 10^4&5.579&4.179&2.204&0.096&22\,883\\
+ 10^5&6.261&4.877&2.392&0.116&232\,219\\
+ 10^6&6.851&5.403&2.555&0.130&2\,323\,120
+\end{array}
+\]
+The cost exceeds $2k+2$ for these four roots. The scale $\lambda$
+changes little and $\overline E$ remains below $\lambda$.
+These computations establish neither limit. In particular, the
+starting points $z_i$ depend on earlier sums of two squares, so
+an estimate for waits from uniformly sampled integers alone
+would not justify the second hypothesis.
+
+\begin{thebibliography}{9}
+\bibitem{tao}
+T.~Tao, \href{https://terrytao.wordpress.com/2015/01/21/254a-notes-4-some-sieve-theory/}
+{Some sieve theory}, 254A, Notes 4 (2015), equation (22),
+Lemma 17 and Corollary 19.
+\bibitem{williams}
+K.~S.~Williams, \href{https://doi.org/10.1016/0022-314X(74)90032-8}
+{Mertens' theorem for arithmetic progressions},
+\emph{J. Number Theory} \textbf{6} (1974), 353--359.
+\bibitem{circle}
+E.~Waxman and N.~Yesha,
+\href{https://doi.org/10.1007/s00605-024-01983-x}
+{On the number of lattice points in thin sectors},
+\emph{Monatsh. Math.} \textbf{204} (2024), 641--658, introduction.
+\end{thebibliography}
+\end{document}

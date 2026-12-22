@@ -1,0 +1,4 @@
+classic sieve to 400000000 in 1.693s; pi(200000000)=11078937 pi(400000000)=21336326
+Miller-Rabin vs classic sieve: 30000 random odd + 500000 exhaustive odd <=1e6; mismatches=0
+sample cross-check: 2000 lines, agree=2000 mismatch=0
+sample gap counts: 0=0 2=178 4=175 6=1647

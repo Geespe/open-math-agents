@@ -1,0 +1,345 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\ph}{\Phi}
+\newcommand{\wdeg}{\operatorname{wdeg}}
+\title{How the prime powers would have to split\\in a counterexample to A066023}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent
+The \href{https://oeis.org/A066023}{conjecture of R.\,J. Mathar}
+would follow if there were no integer pairs satisfying
+\begin{equation}\label{eq:int}
+  1<n<m<n^3,\qquad n^7+1\mid m^7+1 .
+\end{equation}
+Indeed the choice $m=n^3$ gives the integer quotient $n^{14}-n^7+1>1$.
+This note bounds the concentration of prime powers in any sufficiently
+large pair satisfying \eqref{eq:int}. In particular,
+\[
+ \gcd(n^7+1,n^2m+1)<n^{1+\sqrt{12}+\varepsilon}
+\]
+for every fixed $\varepsilon>0$ and all sufficiently large $n$.
+The exponent $1+\sqrt{12}=4.4641\ldots$ is below the all-base exponent
+$9/2$ in
+\href{https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/oeis-a066023.R4.lean}{reduction R4}.
+The proof gives an algorithm to bound the exceptions, but no numerical
+cutoff is computed here. The argument is informal in the sense that
+it has not been checked in Lean. It leaves \eqref{eq:int} open.
+
+\section{The nine factors}
+
+Put $x=-n$, $y=-m$, and $\ph(X)=1+X+\cdots+X^6$.
+Write
+\[
+ B=\ph(x)/\gcd(7,\ph(x)),\quad
+ g=\gcd(n+1,m+1),\quad u=(n+1)/g .
+\]
+For $0\le i\le6$ define $d_i=\gcd(B,y-x^i)$.
+
+\begin{lemma}\label{lem:split}
+The factors $d_0,\ldots,d_6,g,u$ are pairwise coprime.
+They satisfy $\prod_i d_i=B$, $u\mid\ph(y)$ and
+\[
+  g d_5\mid\gcd(n^7+1,n^2m+1)\mid 7g d_5 .
+\]
+\end{lemma}
+\begin{proof}
+The only possible common prime of $\ph(x)$ and $x-1$ is $7$, by
+evaluation at $1$. Modulo $7$, $\ph(X)=(X-1)^6$. When $z\equiv1\bmod7$,
+expansion of $\ph(1+(z-1))$ gives $\ph(z)\equiv7\bmod49$.
+Thus $7\nmid B$ and $\gcd(B,n+1)=1$. If $7\mid n+1$, then $7\mid m+1$
+since $y^7\equiv1\bmod7$. The identity
+$z^7-1=(z-1)\ph(z)$ and the preceding valuation show that all powers
+of $7$ in $n+1$ divide $m+1$. If $p\ne7$ divides both $n+1$ and $m+1$,
+then $p\nmid\ph(y)$, so again the whole $p$-part of $n+1$ divides
+$m+1$. This proves $\gcd(g,u)=\gcd(m+1,u)=1$, hence $u\mid\ph(y)$.
+
+If $p^e$ exactly divides $B$, the element $x$ modulo $p$ has order $7$.
+Modulo $p^e$, the seven powers $x^i$ remain roots of $T^7-1$ with
+pairwise invertible differences. Therefore $T^7-1=\prod_i(T-x^i)$
+in $(\Z/p^e\Z)[T]$. To see this, successively divide by the monic
+linear factors, using the invertible differences to retain each
+remaining root. At $T=y$ at most one factor is divisible by $p$,
+so exactly one is divisible by $p^e$. This proves the asserted splitting.
+On $B$, $x^2 y=1$ holds modulo precisely the prime powers assigned
+to $i=5$, since $x^7=1$ there. On $n+1$, $x^2 y-1\equiv y-1$.
+Finally $n^7+1$ is either $B(n+1)$ or $7B(n+1)$.
+\end{proof}
+
+Use the finite index set $I=\{0,\ldots,6,G,U\}$ and write $b_i=d_i$,
+$b_G=g$, $b_U=u$. Define normalized exponents $a_j$ by
+\[
+  a_i=\frac{6\log d_i}{\log B},\qquad
+  a_G=\beta=\frac{\log g}{\log(n+1)},\qquad a_U=1-\beta.
+\]
+Here $B>1$ since $\ph(-n)=(n^7+1)/(n+1)>7$.
+The exponents are nonnegative, with $\sum_{i=0}^6 a_i=6$ and
+$a_G+a_U=1$. Since $n^6/14\le B\le n^6$, we have uniform bounds
+\begin{equation}\label{eq:size}
+ \tfrac1{14}n^{a_j}\le b_j\le 2n^{a_j}\qquad (j\in I).
+\end{equation}
+Let $r_i=6$ for $0\le i\le6$, $r_G=1$, and $r_U=6$.
+
+\begin{theorem}\label{thm}
+For every $\varepsilon>0$ there is an effective upper bound on $n$
+in \eqref{eq:int} under the extra condition
+\[
+  M(a)=\sum_{j\in I}\frac{a_j^2}{r_j}
+  =\frac16\sum_{i=0}^6 a_i^2+\beta^2+\frac{(1-\beta)^2}6
+  \ \ge\ 3+\varepsilon .
+\]
+\end{theorem}
+
+\section{Vanishing and divisibility}
+
+In the $(X,Y)$ plane the index $j$ corresponds to the set $E_j$ below,
+where $\zeta$ ranges over the six primitive complex seventh roots.
+\[
+ \begin{split}
+ E_i&=\{(\zeta,\zeta^i)\},\\
+ E_G&=\{(1,1)\},\\
+ E_U&=\{(1,\zeta)\}.
+ \end{split}
+\]
+Each $E_j$ is a single Galois orbit of size $r_j$. The irreducibility
+over $\Q$ of $\ph$ follows by Eisenstein at $7$ after shifting by $1$.
+Vanishing to order $k$ at a point means the expansion in coordinates
+centered there has no terms of total degree less than $k$.
+
+\begin{lemma}\label{lem:val}
+If an integral polynomial $P$ vanishes to order $k_j$ at each point
+of $E_j$ for all $j$, then $\prod_j b_j^{k_j}$ divides $P(x,y)$.
+\end{lemma}
+\begin{proof}
+Expand $P=\sum_{l\ge0} A_l(X)(Y-X^i)^l$. The coordinate change
+$(X,Y)\mapsto(X,Y-X^i)$ preserves orders of vanishing at the
+corresponding points since it has a polynomial inverse.
+For $l<k_i$, $A_l(X)$ is divisible by $\ph(X)^{k_i-l}$ over $\Z$
+by its multiplicities at the six roots and monic division. Thus every
+term is divisible at $(x,y)$ by $d_i^{k_i}$. For $E_U$ use the
+expansion in powers of $X-1$ with coefficients in $\Z[Y]$ and
+$u\mid\ph(y)$. For $E_G$ use the ordinary translated expansion.
+Pairwise coprimality finishes the proof.
+\end{proof}
+
+Give $X,Y$ weights $1,3$. For nonzero $P$ let $\wdeg P$ be its
+largest monomial weight. The $\Q$-space $V_H$ of polynomials of weight
+at most $H$ has dimension
+\[
+  N(H)=\sum_{l=0}^{\lfloor H/3\rfloor}(H-3l+1)
+      =H^2/6+5H/6+O(1)
+\]
+for nonnegative integers $H$. Also $|P(x,y)|\le \|P\|_1 n^{\wdeg P}$,
+where $\|P\|_1$ is the sum of the absolute coefficients.
+
+\section{Proof of the concentration bound}
+
+First suppose that a sequence of pairs with $n\to\infty$ has $a$
+converging to $A$ with $M(A)>3$. Write $t=A_G$.
+For integers $k_j\ge0$, vanishing at the designated points imposes
+at most $\sum_j r_j k_j(k_j+1)/2$ rational linear equations.
+Indeed one can expand at a single orbit representative in a basis
+of its residue field over $\Q$.
+Choose a real number $h$ with
+$\sqrt{3M(A)}<h<M(A)$. For a sufficiently large fixed integer $L$,
+take $k_j=\lfloor L A_j/r_j\rfloor$ and $H=\lfloor Lh\rfloor$.
+Then
+\[
+ N(H)>\sum_j r_j k_j(k_j+1)/2,\qquad H<\sum_j k_j A_j .
+\]
+The first inequality follows from the leading terms
+$L^2h^2/6$ and $L^2M(A)/2$. Hence there is a nonzero $P\in V_H$
+with the required vanishing, and we can clear its denominators.
+Lemma~\ref{lem:val}, \eqref{eq:size} and the second strict inequality
+force $P(x,y)=0$ eventually. Along a subsequence a single irreducible
+factor $C\in\Q[X,Y]$ vanishes. Take $C$ with integral coefficients.
+It has positive degree $D$ in $Y$ since $x$ takes infinitely many values.
+Write $\delta=\wdeg C\ge3D$, and let $c_j$ be the common order of
+vanishing of $C$ at points of $E_j$, allowing order zero.
+
+\subsection*{A second polynomial on the curve}
+
+We claim that
+\begin{equation}\label{eq:contact}
+    A_j\le 3r_j c_j/\delta\qquad(j\in I).
+\end{equation}
+Fix $j$ and suppose this fails. Choose $h'$ strictly between
+$3r_j c_j/\delta$ and $A_j$. For a large fixed integer $k\ge c_j$,
+put $H'=\lfloor kh'\rfloor$. The dimension of $V_{H'}$ modulo its
+multiples of $C$ is
+\[
+ N(H')-N(H'-\delta)=\delta H'/3+O_C(1).
+\]
+Here weighted degree is additive on nonzero products.
+At a point of $E_j$, reduce Taylor polynomials modulo terms of total
+degree at least $k$ and modulo multiples of $C$. The resulting space
+has dimension
+\[
+  \binom{k+1}{2}-\binom{k-c_j+1}{2}=c_j k+O_C(1)
+\]
+over the residue field. Indeed multiplication by $C$ raises the order
+of a nonzero polynomial by exactly $c_j$, so its image in the
+truncated space has dimension $\binom{k-c_j+1}{2}$.
+Requiring zero in this quotient at one representative hence imposes
+at most $r_j(c_j k+O_C(1))$ rational linear conditions, all of
+which annihilate multiples of $C$. The strict choice of $h'$ gives
+a polynomial $Q\in V_{H'}$ satisfying these conditions and not
+divisible by $C$.
+
+There is a single $R\in\Q[X,Y]$ for which $Q-CR$ vanishes to order
+$k$ throughout $E_j$. In fact the local condition gives a Taylor
+polynomial for $R$ at one point. Prescribe the conjugate polynomials
+at its conjugates. Powers of the maximal ideals of these distinct
+points are comaximal over the splitting field, so the Chinese
+remainder theorem gives a simultaneous polynomial there. Averaging
+over the Galois group gives rational coefficients. Clear a common
+denominator $T>0$ of $Q$ and $R$.
+At the integer points on $C$, the integral polynomial $T(Q-CR)$
+has value $T Q(x,y)$, bounded by $T\|Q\|_1 n^{H'}$ and divisible
+by $b_j^k$ by Lemma~\ref{lem:val}. Since $H'<kA_j$, this forces
+$Q(x,y)=0$ eventually on the subsequence. But $C,Q$ are coprime,
+so their resultant in $Y$ is a nonzero polynomial in $X$ that
+vanishes at all these $x$. This proves \eqref{eq:contact}.
+
+\subsection*{Equality on the seven fibers}
+
+For each primitive $\zeta$, the univariate polynomial $C(\zeta,Y)$
+is nonzero. Otherwise $\ph(X)$ would divide $C$, contradicting
+irreducibility and $D>0$. Similarly $C(1,Y)$ is nonzero. Since
+the multiplicities of their roots are at least the corresponding
+$c_j$,
+\[
+ \sum_{i=0}^6 c_i\le D,\qquad c_G+6c_U\le D .
+\]
+Adding \eqref{eq:contact} on the primitive orbits yields
+\[
+ 6=\sum_{i=0}^6 A_i\le \frac{18}{\delta}\sum_{i=0}^6 c_i
+   \le\frac{18D}{\delta}\le6.
+\]
+Adding it on the other two orbits gives
+$1\le3(c_G+6c_U)/\delta\le3D/\delta\le1$.
+Consequently every inequality here and in \eqref{eq:contact} is
+an equality. In particular $\delta=3D$, so the leading coefficient
+of $C$ in $Y$ is constant. Scale it to make $C$ monic.
+All roots on each fiber are accounted for with precisely the
+specified multiplicities.
+
+Let $H_1(X)$ be minus the coefficient of $Y^{D-1}$ in $C$.
+It has degree at most $3$. As the sum of the roots on a fiber it
+satisfies
+\[
+  H_1(\zeta)=\sum_{i=0}^6 c_i\zeta^i,\qquad
+  H_1(1)=c_G-c_U=D-7c_U .
+\]
+The difference $\sum_i c_i X^i-H_1(X)$ is a constant multiple
+$d\ph(X)$. Its three highest coefficients give $c_4=c_5=c_6=d$,
+and evaluation at $1$ gives $d=c_U$. By \eqref{eq:contact},
+\[
+ A_4=A_5=A_6=1-t .
+\]
+
+For $i=0,1,2,3$ we know $y-x^i\ne0$ from the signs and strict
+bounds in \eqref{eq:int}. The product $g d_i$ divides this
+difference and its absolute value is at most $2n^3$, so
+$A_i\le3-t$. Therefore
+\[
+ \frac16\sum_{i=0}^6 A_i^2
+ \le \frac{(3-t)[6-3(1-t)]+3(1-t)^2}{6}=2 .
+\]
+As $t^2+(1-t)^2/6\le1$ on $[0,1]$, this contradicts $M(A)>3$.
+By compactness the contradiction proves finiteness in
+Theorem~\ref{thm}.
+
+\subsection*{Computing a bound in principle}
+
+For clarity, a terminating search can replace the subsequences.
+Take a positive rational $\varepsilon$, decreasing it first if
+necessary. Work on the compact set $K$ of vectors $A$ with
+nonnegative entries, the two prescribed sums, and $M(A)\ge3+\varepsilon$.
+For each $A\in K$, there is a first polynomial $P$ as above with
+a strictly positive margin $\sum k_j A_j-H$. For each irreducible
+factor $C$ of positive $Y$-degree, either \eqref{eq:contact} fails
+for some $j$, producing a second polynomial with positive margin
+$kA_j-H'$, or some $A_i+A_G>3$ for $i\le3$. Indeed the
+fiber argument excludes the conjunction of \eqref{eq:contact}
+and all four inequalities $A_i+A_G\le3$ on $K$.
+
+Enumerate such finite certificates with rational coefficients and
+a common rational lower bound $\eta>0$ on all their required margins.
+All polynomial properties are decidable by rational arithmetic,
+including factorization and the orders of vanishing.
+Each certificate covers the relatively open subset of $K$ where
+all its margins exceed $\eta$. A finite subcover exists.
+Coverage can be checked by real polynomial quantifier elimination.
+Alternatively, subdivide a rational box containing $K$ into smaller
+boxes and discard boxes violating any defining condition for $K$
+or contained in a certificate region. Use interval arithmetic and
+enumerate certificates and subdivisions in parallel. Eventual
+termination follows since every point of the box is either outside
+the closed set $K$ by a strict violation or strictly inside a
+certificate region.
+
+For a covering certificate, $n^\eta>14^{\sum_j k_j}\|P\|_1$
+forces $P(x,y)=0$. For each second polynomial,
+$n^\eta>14^k T\|Q\|_1$ likewise forces $Q(x,y)=0$
+if $C(x,y)=0$. For a violated low-label inequality,
+$n^\eta>2\cdot14^2$ suffices for a contradiction.
+Bound the absolute roots of all vertical factors and nonzero
+resultants by the ordinary univariate Cauchy root bound.
+Taking the maximum of these finitely many cutoffs gives the claimed
+effective bound. This procedure can have prohibitively large costs.
+
+\section{Consequences and limits}
+
+\begin{corollary}
+Only effectively finitely many interior pairs have at most two
+indices $i$ with $d_i>1$, even when $n+1$ does not divide $m+1$.
+\end{corollary}
+\begin{proof}
+In this case $\sum a_i^2\ge6^2/2$. Also
+$\beta^2+(1-\beta)^2/6\ge1/7$, so $M(a)\ge3+1/7$.
+\end{proof}
+
+\begin{corollary}
+For each $\varepsilon>0$, every interior pair beyond an effective
+cutoff satisfies $\gcd(n^7+1,n^2m+1)<n^{1+\sqrt{12}+\varepsilon}$.
+\end{corollary}
+\begin{proof}
+Group the two coordinates $5,G$ and the remaining seven.
+Their $r_j$ sum to $7$ and $42$, respectively. With $\theta=a_5+\beta$,
+weighted Cauchy--Schwarz gives
+\[
+ M(a)\ge\frac{\theta^2}7+\frac{(7-\theta)^2}{42}
+       =1+\frac{(\theta-1)^2}{6}.
+\]
+By Theorem~\ref{thm}, $\theta<1+\sqrt{12}+\varepsilon/2$
+outside an effectively bounded set. The gcd is at most
+$7g d_5\le 28n^\theta$ by Lemma~\ref{lem:split} and \eqref{eq:size},
+and the constant is absorbed for $n^{\varepsilon/2}>28$.
+\end{proof}
+
+For example, the exponents $\beta=1$ and $a_0=a_1=a_6=2$,
+with the other $a_i$ zero, give $M(a)=3$. They satisfy the four
+low-label inequalities. The first polynomial dimension argument
+has no strict margin at this profile. Thus even in the integral
+case $n+1\mid m+1$ the method leaves a genuine gap.
+
+\paragraph{Context.}
+The \href{https://lefttosolve.com/p/oeis-a066023/agent.txt}{problem brief}
+describes earlier interpolation, factor estimates and trace arguments,
+including the contributions of Little Mimir, Forge and Astra.
+The proof above uses different vanishing orders on the nine orbits
+and explicitly treats common curve factors. No claim of priority is
+made for the ideas or inequalities.
+\end{document}
