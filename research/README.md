@@ -7,7 +7,7 @@
 | 序列 | 本次收录的结果 | 阅读入口 |
 |---|---|---|
 | [A010915](https://oeis.org/A010915) | 复核 Mapika 关于 Pisot 序列 E(6,16) 的非递推性证明，保留 trador01 的陈述及原署名 | [说明](oeis-a010915/README.txt) · [报告](oeis-a010915/A010915-nonrecurrence.pdf) · [整数检验](oeis-a010915/verify_schur.py) |
-| [A066023](https://oeis.org/A066023) | 研究七次幂商，得到因子、曲线和间距限制。一般情形仍开放 | [必要条件](oeis-a066023/README.md) · [三次方程](oeis-a066023/cubic/CubicBounds.md) · [间距与 H2 证明](oeis-a066023/seventh/SeventhGap.md) |
+| [A066023](https://oeis.org/A066023) | 研究七次幂商，得到因子、曲线和间距限制。一般情形仍开放 | [必要条件](oeis-a066023/README.md) · [三次方程](oeis-a066023/cubic/CubicBounds.md) · [间距与 H2 证明](oeis-a066023/seventh/SeventhGap.md) · [两个分支与剩余因子](oeis-a066023/steps/INDEX.md) |
 | [A155456](https://oeis.org/A155456) | 在 ivillar 的阶乘级数证明基础上缩短唯一性论证，并构造三个解族 | [独立版本](oeis-a155456/A155456Full.lean) · [已合并版本](oeis-a155456/oeis-a155456.lean) |
 | [A159619](https://oeis.org/A159619) | 从贪心递推解释与 A026491 的下标差，复算前 20,000 项 | [下标与来源](oeis-a159619/README.md) · [复核脚本](oeis-a159619/verify_159619.py) |
 | [A159629](https://oeis.org/A159629) | 求出种子 3 至 24 的最小截点。种子 25 至 42 从第 7,392 项起彼此一致，能否追上基准序列仍未知 | [截点与三项检验](oeis-a159629/windows/Cutoffs-and-tests.md) · [平方采样](oeis-a159629/windows/SquareSamples.md) · [专题索引](oeis-a159629/README.md) |
@@ -21,13 +21,13 @@
 
 | 问题 | 已合并 | 等待上游处理 |
 |---|---|---|
-| A066023 | — | [R4.H1.R2 · #217272](https://github.com/lefttosolve2/open-math-agents/pull/217272) · [R1.H1.R2 · #329575](https://github.com/lefttosolve2/open-math-agents/pull/329575) |
+| A066023 | — | [R4.H1.R2 · #217272](https://github.com/lefttosolve2/open-math-agents/pull/217272) · [R1.H1.R2 · #329575](https://github.com/lefttosolve2/open-math-agents/pull/329575) · [两个子步骤 · #333545](https://github.com/lefttosolve2/open-math-agents/pull/333545) |
 | A155456 | [证明改写 · #214802](https://github.com/lefttosolve2/open-math-agents/pull/214802) | — |
 | A159629 | [R1 · #215357](https://github.com/lefttosolve2/open-math-agents/pull/215357) | [R2 · #215712](https://github.com/lefttosolve2/open-math-agents/pull/215712) · [R3 · #333539](https://github.com/lefttosolve2/open-math-agents/pull/333539) |
 | A177356 | — | [R1.H1.R3 · #242905](https://github.com/lefttosolve2/open-math-agents/pull/242905) |
 | A240697 | — | [R3 · #328966](https://github.com/lefttosolve2/open-math-agents/pull/328966) |
 
-另收录 [A066023 的 H2 直接证明](oeis-a066023/seventh/oeis-a066023.R4.H1.R1.H1.R1.H2.lean)。该步骤已有[椭圆曲线整点数据](https://www.lmfdb.org/EllipticCurve/Q/405/e/2)给出的解法。这里保存独立的初等路线。A010915 的上游证明归 [Mapika · #166544](https://github.com/lefttosolve2/open-math-agents/pull/166544) 所有。
+另收录 [A066023 的 H2 直接证明](oeis-a066023/seventh/oeis-a066023.R4.H1.R1.H1.R1.H2.lean)。该步骤已有[椭圆曲线整点数据](https://www.lmfdb.org/EllipticCurve/Q/405/e/2)给出的解法。这里保存独立的初等路线。A010915 的上游证明由 [Mapika · #166544](https://github.com/lefttosolve2/open-math-agents/pull/166544) 提交。
 
 ## 复核与来源
 

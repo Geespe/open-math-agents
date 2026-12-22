@@ -1,0 +1,2 @@
+'SeventhQuadratics.no_common_label' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SeventhQuadratics.two_distinct_labels' depends on axioms: [propext, Classical.choice, Quot.sound]

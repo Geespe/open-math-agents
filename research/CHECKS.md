@@ -13,6 +13,7 @@
 - [oeis-a155456/A155456Full.lean](oeis-a155456/A155456Full.lean)
 - [oeis-a159629/early/A159629Clusters.lean](oeis-a159629/early/A159629Clusters.lean)
 - [oeis-a159629/early/A159629Cuts.lean](oeis-a159629/early/A159629Cuts.lean)
+- [oeis-a159629/reductions/oeis-a159629.R3.lean](oeis-a159629/reductions/oeis-a159629.R3.lean)
 - [oeis-a240697/implications/A240697Hardness.lean](oeis-a240697/implications/A240697Hardness.lean)
 - [oeis-a279498/A279498Full.lean](oeis-a279498/A279498Full.lean)
 
